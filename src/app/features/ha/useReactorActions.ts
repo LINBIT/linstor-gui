@@ -7,6 +7,7 @@
 import { useState, useMemo, useEffect } from 'react';
 import { message } from 'antd';
 import { useTranslation } from 'react-i18next';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { useNodes } from '@app/features/node/hooks/useNode';
 import { RESOURCES_VIEW_QUERY_KEY } from '@app/features/resource/hooks/useResourcesView';
@@ -29,6 +30,7 @@ import {
   getConfigName,
   isResourceActiveInStatus,
   resourceNodesInStatus,
+  savedReactorConfigOf,
   syncEvictedResourceInStatus,
 } from './haStatus';
 
@@ -60,6 +62,18 @@ export const useReactorActions = () => {
   // An evict that named the node taking over: that node still has to start the services, so the status
   // is polled until it reports them active (or the wait runs out), not just read once while they start.
   const [takeover, setTakeover] = useState<{ resourceName: string; node: string; startedAt: number } | null>(null);
+  // A config the editor has just saved: drbd-reactor starts it only once it has read the file, after the
+  // page's first status read, so the status is polled until it runs (or the wait runs out).
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [saved, setSaved] = useState(() => {
+    const config = savedReactorConfigOf(location.state);
+    return config ? { ...config, startedAt: Date.now() } : null;
+  });
+  // Taken once: a reload or going back to the list does not wait again.
+  useEffect(() => {
+    if (savedReactorConfigOf(location.state)) navigate(location.pathname, { replace: true, state: null });
+  }, [location.pathname, location.state, navigate]);
   // Resources whose evict, stop or start request has been sent and not answered yet; once it is answered,
   // the evict, takeover, stop or start state above takes over until the status shows the result.
   const [requestedResources, setRequestedResources] = useState<ReadonlySet<string>>(new Set());
@@ -84,16 +98,23 @@ export const useReactorActions = () => {
   // every second. A stopped resource is reported on no node, so its start asks every node; a stop that
   // has settled is reported on no node either, and asks none until it is marked done.
   const settlingNodes = useMemo(() => {
-    const settling = [evictingResource?.resourceName, takeover?.resourceName, stoppingResource, startingResource];
+    const settling = [
+      evictingResource?.resourceName,
+      takeover?.resourceName,
+      stoppingResource,
+      startingResource,
+      saved?.resourceName,
+    ];
     const asked = new Set<string>();
     for (const resourceName of settling) {
       if (!resourceName) continue;
       const nodes = resourceNodesInStatus(clusterStatus, resourceName);
-      const startAsksAll = nodes.length === 0 && resourceName === startingResource;
+      const startAsksAll =
+        nodes.length === 0 && (resourceName === startingResource || resourceName === saved?.resourceName);
       for (const node of startAsksAll ? nodeNames : nodes) asked.add(node);
     }
     return nodeNames.filter((node) => asked.has(node));
-  }, [clusterStatus, nodeNames, evictingResource, takeover, stoppingResource, startingResource]);
+  }, [clusterStatus, nodeNames, evictingResource, takeover, stoppingResource, startingResource, saved]);
   const { data: settlingStatus, dataUpdatedAt: settlingStatusUpdatedAt } = useDrbdReactorStatus(
     settlingNodes,
     settlingNodes.length > 0,
@@ -158,6 +179,13 @@ export const useReactorActions = () => {
   }, [reactorStatus, reactorStatusUpdatedAt, takeover]);
 
   useEffect(() => {
+    if (!saved || !reactorStatus || reactorStatusUpdatedAt <= saved.startedAt) return;
+    const running = isResourceActiveInStatus(reactorStatus, saved.resourceName);
+    if (!running && reactorStatusUpdatedAt - saved.startedAt < TAKEOVER_WAIT_MS) return;
+    setSaved(null);
+  }, [reactorStatus, reactorStatusUpdatedAt, saved]);
+
+  useEffect(() => {
     if (!stoppingResource || !reactorStatus) return;
     if (stopStartedAt !== null && reactorStatusUpdatedAt <= stopStartedAt) return;
     if (isResourceActiveInStatus(reactorStatus, stoppingResource)) return;
@@ -194,7 +222,8 @@ export const useReactorActions = () => {
     evictingResource?.resourceName === resourceName ||
     takeover?.resourceName === resourceName ||
     stoppingResource === resourceName ||
-    startingResource === resourceName;
+    startingResource === resourceName ||
+    (!!saved?.created && saved.resourceName === resourceName);
 
   /** The node an evict moved the resource to while that node still starts the services, else null. */
   const getTakeoverNode = (resourceName: string): string | null =>

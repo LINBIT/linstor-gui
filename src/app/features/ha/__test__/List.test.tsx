@@ -105,13 +105,13 @@ const resourcesView: Record<string, unknown[]> = {
   'ha-stopped': [{ name: 'ha-stopped', node_name: 'node-a', state: { in_use: false } }],
 };
 
-const renderList = () => {
+const renderList = (entry: string | { pathname: string; state: unknown } = '/reactor') => {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
   return render(
     <QueryClientProvider client={client}>
-      <MemoryRouter>
+      <MemoryRouter initialEntries={[entry]}>
         <List />
       </MemoryRouter>
     </QueryClientProvider>,
@@ -543,6 +543,60 @@ describe('DRBD Reactor List', () => {
     expect(await screen.findByText('"ha-stopped" started successfully')).toBeInTheDocument();
     expect(await within(rowOf('ha-stopped')).findByText('Running')).toBeInTheDocument();
     expectSettled('ha-stopped');
+  });
+
+  describe('after the editor saved a config', () => {
+    const startedStatus: Record<string, DrbdReactorStatus> = {
+      'node-a': {
+        promoter: [
+          mysqlPromoter('active'),
+          { drbd_resource: 'ha-stopped', path: '', primary_on: 'node-a', status: 'active' },
+        ],
+      },
+      'node-b': { promoter: [mysqlPromoter('inactive')] },
+    };
+    const savedConfig = (created: boolean) => ({
+      pathname: '/reactor',
+      state: { savedReactorConfig: { resourceName: 'ha-stopped', created } },
+    });
+
+    it('a new config spins until drbd-reactor runs it, reading the status of every node meanwhile', async () => {
+      // drbd-reactor starts the services a few reads after the list opened.
+      vi.mocked(getDrbdReactorStatus)
+        .mockImplementationOnce(later(report(runningStatus)))
+        .mockImplementationOnce(later(report(runningStatus)))
+        .mockImplementationOnce(later(report(runningStatus)))
+        .mockImplementation(later(report(startedStatus)));
+      renderList(savedConfig(true));
+      await screen.findByText('ha-stopped');
+      // Once the first read is in, ha-mysql shows Running while ha-stopped still spins.
+      await within(rowOf('ha-mysql')).findByText('Running');
+      expectSettling('ha-stopped');
+      // The config is reported on no node yet, so every node is asked.
+      await waitFor(() => expect(getDrbdReactorStatus).toHaveBeenCalledWith(['node-a', 'node-b']));
+
+      expect(await within(rowOf('ha-stopped')).findByText('Running')).toBeInTheDocument();
+      expectSettled('ha-stopped');
+      // Taken once: the state is dropped, so a reload does not wait again.
+      expect(navigate).toHaveBeenCalledWith('/reactor', { replace: true, state: null });
+      const reads = vi.mocked(getDrbdReactorStatus).mock.calls.length;
+      await new Promise((r) => setTimeout(r, 200));
+      expect(getDrbdReactorStatus).toHaveBeenCalledTimes(reads);
+    });
+
+    it('an edited config shows its status while the list waits for it to run', async () => {
+      vi.mocked(getDrbdReactorStatus)
+        .mockImplementationOnce(later(report(runningStatus)))
+        .mockImplementationOnce(later(report(runningStatus)))
+        .mockImplementation(later(report(startedStatus)));
+      renderList(savedConfig(false));
+      await screen.findByText('ha-stopped');
+      // It may have been stopped on purpose: Stopped, not a spinner, until the status says otherwise.
+      expect(await within(rowOf('ha-stopped')).findByText('Stopped')).toBeInTheDocument();
+      expectSettled('ha-stopped');
+
+      expect(await within(rowOf('ha-stopped')).findByText('Running')).toBeInTheDocument();
+    });
   });
 
   it('a stop that fails leaves the row as it was', async () => {

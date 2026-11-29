@@ -15,6 +15,7 @@ import { Button } from '@app/components/Button';
 import { OcfAgentEditor, OcfAgentEditorRef } from '@app/components/OcfAgentEditor';
 import { useFileContent, useHA, useCreateFile, useDeployFile } from '@app/features/ha/useHA';
 import { withQuietToasts } from '@app/utils/toast';
+import type { SavedReactorConfig } from '@app/features/ha/haStatus';
 
 const { Text } = Typography;
 
@@ -107,7 +108,9 @@ const ConfigEditor = () => {
           }
         });
         message.success(t('common:operation_success'));
-        handleCancel();
+        // The list reads the status of this config until drbd-reactor has started it.
+        const savedReactorConfig: SavedReactorConfig = { resourceName, created: isCreate };
+        navigate('/reactor', { state: { savedReactorConfig } });
       } catch (e) {
         logger.error('Failed to save/deploy:', e);
         message.error({

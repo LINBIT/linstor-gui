@@ -6,8 +6,8 @@
 
 import React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 
 import ConfigEditor from '../ConfigEditor';
 
@@ -34,10 +34,24 @@ vi.mock('@app/components/PageBasic', () => ({
 }));
 
 vi.mock('@app/components/OcfAgentEditor', () => ({
-  OcfAgentEditor: ({ tomlContent }: { tomlContent: string }) => <div data-testid="editor">{tomlContent}</div>,
+  OcfAgentEditor: ({
+    tomlContent,
+    onSave,
+  }: {
+    tomlContent: string;
+    onSave?: (toml: string, resourceName: string, filePath?: string) => void;
+  }) => (
+    <div data-testid="editor">
+      {tomlContent}
+      <button onClick={() => onSave?.('[[promoter]]', 'ha_mysql', '/etc/drbd-reactor.d/ha_mysql.toml')}>save</button>
+    </div>
+  ),
 }));
 
 const path = 'files/etc/drbd-reactor.d/ha_mysql.toml';
+
+// Stands in for the list: shows the router state the editor went back with.
+const ListState = () => <pre data-testid="list-state">{JSON.stringify(useLocation().state)}</pre>;
 
 const renderEditor = (url = `/reactor/edit/ha_mysql?filePath=${encodeURIComponent(path)}`) =>
   render(
@@ -45,6 +59,7 @@ const renderEditor = (url = `/reactor/edit/ha_mysql?filePath=${encodeURIComponen
       <Routes>
         <Route path="/reactor/edit/:resourceName" element={<ConfigEditor />} />
         <Route path="/reactor/create" element={<ConfigEditor />} />
+        <Route path="/reactor" element={<ListState />} />
       </Routes>
     </MemoryRouter>,
   );
@@ -82,5 +97,25 @@ describe('HA ConfigEditor', () => {
     const { container } = renderEditor('/reactor/create');
     expect(screen.getByTestId('editor')).toBeInTheDocument();
     expect(container.querySelector('.ant-skeleton')).toBeNull();
+  });
+
+  it('goes back to the list naming the new config, so the list waits for it to run', async () => {
+    renderEditor('/reactor/create');
+    fireEvent.click(screen.getByRole('button', { name: 'save' }));
+
+    expect(JSON.parse((await screen.findByTestId('list-state')).textContent!)).toEqual({
+      savedReactorConfig: { resourceName: 'ha_mysql', created: true },
+    });
+  });
+
+  it('goes back to the list naming the edited config, as not created', async () => {
+    hoisted.ha = { data: [{ name: 'ha_mysql', props: { [path]: '' } }], isPending: false };
+    hoisted.file = { data: { data: { path, content: btoa('[[promoter]]') } }, isLoading: false };
+    renderEditor();
+    fireEvent.click(screen.getByRole('button', { name: 'save' }));
+
+    expect(JSON.parse((await screen.findByTestId('list-state')).textContent!)).toEqual({
+      savedReactorConfig: { resourceName: 'ha_mysql', created: false },
+    });
   });
 });

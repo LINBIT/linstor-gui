@@ -37,6 +37,21 @@ export const REACTOR_STATUS_POLL_MS = 1000;
 /** How long the node that took over after an evict gets to report its services active. */
 export const TAKEOVER_WAIT_MS = 60_000;
 
+/**
+ * What the config editor hands the list (as router state) when it goes back after a save: the list then reads
+ * the status of that config until it runs, as drbd-reactor picks the file up only after the save.
+ */
+export interface SavedReactorConfig {
+  resourceName: string;
+  /** A new config: its row spins until it runs. An edited one may be stopped on purpose, so it does not. */
+  created: boolean;
+}
+
+export const savedReactorConfigOf = (state: unknown): SavedReactorConfig | null => {
+  const saved = (state as { savedReactorConfig?: SavedReactorConfig } | null)?.savedReactorConfig;
+  return saved?.resourceName ? saved : null;
+};
+
 /** The resource's deployed drbd-reactor config files (external-file props). */
 export const reactorConfigFiles = (record: HARecord) =>
   Object.keys(record.props || {}).filter((key) => key.startsWith('files/etc/drbd-reactor.d/'));
