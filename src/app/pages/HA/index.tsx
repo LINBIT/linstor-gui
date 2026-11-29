@@ -7,7 +7,7 @@
 import { useTranslation } from 'react-i18next';
 import { PlusOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
-import { Alert, Tooltip } from 'antd';
+import { Alert, Tooltip } from '@app/components/ui';
 
 import PageBasic from '@app/components/PageBasic';
 import { Button } from '@app/components/Button';

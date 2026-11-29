@@ -5,7 +5,7 @@
 // Author: Liang Li <liang.li@linbit.com>
 
 import { useTranslation } from 'react-i18next';
-import { Alert } from 'antd';
+import { Alert } from '@app/components/ui';
 import { AuthForm } from '../../components/AuthForm/AuthForm';
 import logo from '@app/assets/login-logo.svg';
 import loginBg from '@app/assets/login-bg.svg';

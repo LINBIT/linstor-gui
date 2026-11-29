@@ -6,8 +6,8 @@
 
 import { useEffect } from 'react';
 import { logger } from '@app/utils/logger';
-import { Tabs } from 'antd';
-import type { TabsProps } from 'antd';
+import { Tabs } from '@app/components/ui';
+import type { TabsProps } from '@app/components/ui';
 import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router-dom';
 

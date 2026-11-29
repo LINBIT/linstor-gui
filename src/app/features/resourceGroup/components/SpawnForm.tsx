@@ -6,7 +6,7 @@
 
 import { useEffect, useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { Form, Modal } from 'antd';
+import { Form, Modal } from '@app/components/ui';
 import { Input } from '@app/components/Input';
 import { Select } from '@app/components/Select';
 import { Checkbox } from '@app/components/Checkbox';

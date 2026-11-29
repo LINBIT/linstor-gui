@@ -5,7 +5,7 @@
 // Author: Liang Li <liang.li@linbit.com>
 
 import { useState } from 'react';
-import { message } from 'antd';
+import { message } from '@app/components/ui';
 import { useTranslation } from 'react-i18next';
 
 import { withQuietToasts } from '@app/utils/toast';

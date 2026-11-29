@@ -6,7 +6,7 @@
 
 import * as React from 'react';
 import { logger } from '@app/utils/logger';
-import { Form, Modal, Tooltip, Spin } from 'antd';
+import { Form, Modal, Tooltip, Spin } from '@app/components/ui';
 import { Input } from '@app/components/Input';
 import { Button } from '@app/components/Button';
 import { IoIosWarning } from 'react-icons/io';

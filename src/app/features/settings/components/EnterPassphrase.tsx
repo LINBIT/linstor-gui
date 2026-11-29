@@ -6,7 +6,7 @@
 
 import React, { useState, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { message, Modal, Tooltip } from 'antd';
+import { message, Modal, Tooltip } from '@app/components/ui';
 import { Input } from '@app/components/Input';
 import { Button } from '@app/components/Button';
 import { useMutation } from '@tanstack/react-query';

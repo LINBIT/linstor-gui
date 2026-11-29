@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { logManager, LogItem } from '@app/utils/toast'; // Adjust to the correct import path
-import { Drawer, Badge, Space } from 'antd'; // Import Popconfirm
+import { Drawer, Badge, Space } from '@app/components/ui'; // Import Popconfirm
 import { Button } from '@app/components/Button';
 import { useTranslation } from 'react-i18next';
 import { LogIcon } from '@app/components/SVGIcon';

@@ -7,7 +7,7 @@
 import { FunctionComponent } from 'react';
 import { useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Empty } from 'antd';
+import { Empty } from '@app/components/ui';
 
 import PageBasic from '@app/components/PageBasic';
 import { FormSkeleton } from '@app/components/FormSkeleton';

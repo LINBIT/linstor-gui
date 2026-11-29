@@ -6,7 +6,7 @@
 
 import React, { useState, useCallback, useEffect, useMemo } from 'react';
 import { logger } from '@app/utils/logger';
-import { Form, Card, Typography, message, Alert } from 'antd';
+import { Form, Card, Typography, message, Alert } from '@app/components/ui';
 import { Input } from '@app/components/Input';
 import { InputNumber } from '@app/components/InputNumber';
 import { Switch } from '@app/components/Switch';

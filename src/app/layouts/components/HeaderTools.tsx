@@ -5,7 +5,7 @@
 // Author: Liang Li <liang.li@linbit.com>
 
 import * as React from 'react';
-import { Dropdown, Tooltip } from 'antd';
+import { Dropdown, Tooltip } from '@app/components/ui';
 import SVG from 'react-inlinesvg';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';

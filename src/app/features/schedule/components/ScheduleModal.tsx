@@ -6,7 +6,7 @@
 
 import { useLayoutEffect, useRef, useState } from 'react';
 import { logger } from '@app/utils/logger';
-import { Modal, Form, message } from 'antd';
+import { Modal, Form, message } from '@app/components/ui';
 import { Input } from '@app/components/Input';
 import { Select } from '@app/components/Select';
 import { InputNumber } from '@app/components/InputNumber';

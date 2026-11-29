@@ -8,8 +8,8 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { deleteResourceGroup, getResourceGroups } from '../api';
 
-import { Table, notification } from 'antd';
-import type { TableProps } from 'antd';
+import { Table, notification } from '@app/components/ui';
+import type { TableProps } from '@app/components/ui';
 import { DEFAULT_SP } from '@app/const/type';
 import { CreateResourceGroup } from './CreateResourceGroup';
 import { ErrorMessage, VsanResourceGroup } from '@app/features/vsan';

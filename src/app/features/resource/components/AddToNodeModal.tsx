@@ -1,5 +1,5 @@
 import React from 'react';
-import { Modal, Form, message } from 'antd';
+import { Modal, Form, message } from '@app/components/ui';
 import { Select } from '@app/components/Select';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { getNodes } from '@app/features/node/api';

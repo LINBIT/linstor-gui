@@ -5,10 +5,10 @@
 // Author: Liang Li <liang.li@linbit.com>
 
 import { useEffect, useState } from 'react';
-import { Alert, Card, DatePicker, Dropdown, Form, Modal, Space, Table, Typography, message } from 'antd';
+import { Alert, Card, DatePicker, Dropdown, Form, Modal, Space, Table, Typography, message } from '@app/components/ui';
 import { Tag } from '@app/components/Tag';
 import { Input } from '@app/components/Input';
-import type { ColumnsType } from 'antd/es/table';
+import type { ColumnsType } from '@app/components/ui';
 import { MoreOutlined, PlusOutlined, ReloadOutlined } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';

@@ -6,7 +6,7 @@
 
 import React, { useState } from 'react';
 import { logger } from '@app/utils/logger';
-import { Form, message, Modal, Space } from 'antd';
+import { Form, message, Modal, Space } from '@app/components/ui';
 import { Input } from '@app/components/Input';
 import { Button } from '@app/components/Button';
 

@@ -5,7 +5,7 @@
 // Author: Liang Li <liang.li@linbit.com>
 
 import { components } from '@app/apis/schema';
-import { message } from 'antd';
+import { message } from '@app/components/ui';
 import i18n from 'i18next';
 
 const handleLinstorMessage = (e: { message: string; ret_code: number }) => {

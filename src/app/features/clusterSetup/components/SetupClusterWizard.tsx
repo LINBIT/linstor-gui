@@ -5,7 +5,7 @@
 // Author: Liang Li <liang.li@linbit.com>
 
 import React, { useMemo, useRef, useState } from 'react';
-import { Alert, Form, Modal, Space, Spin, Steps, Table, Typography, message } from 'antd';
+import { Alert, Form, Modal, Space, Spin, Steps, Table, Typography, message } from '@app/components/ui';
 import { Tag } from '@app/components/Tag';
 import { Input } from '@app/components/Input';
 import { InputNumber } from '@app/components/InputNumber';

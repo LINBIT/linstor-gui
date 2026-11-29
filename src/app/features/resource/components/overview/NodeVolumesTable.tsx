@@ -5,7 +5,7 @@
 // Author: Liang Li <liang.li@linbit.com>
 
 import React, { useRef } from 'react';
-import { Table, Dropdown, Tooltip, Modal } from 'antd';
+import { Table, Dropdown, Tooltip, Modal } from '@app/components/ui';
 import { Tag } from '@app/components/Tag';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';

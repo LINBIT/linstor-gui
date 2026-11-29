@@ -5,7 +5,7 @@
 // Author: Liang Li <liang.li@linbit.com>
 
 import React, { lazy, Suspense } from 'react';
-import { Spin } from 'antd';
+import { Spin } from '@app/components/ui';
 import { useTranslation } from 'react-i18next';
 import { useEffect, useState } from 'react';
 import { Routes, Route, useLocation } from 'react-router-dom';

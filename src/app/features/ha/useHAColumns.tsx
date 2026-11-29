@@ -5,8 +5,8 @@
 // Author: Liang Li <liang.li@linbit.com>
 
 import { useTranslation } from 'react-i18next';
-import { Space, Typography } from 'antd';
-import type { ColumnsType } from 'antd/es/table';
+import { Space, Typography } from '@app/components/ui';
+import type { ColumnsType } from '@app/components/ui';
 import { EyeOutlined, LoadingOutlined } from '@ant-design/icons';
 import { ActionColumnTitle } from '@app/components/ActionColumnTitle';
 import { useUnmanageHA } from './useHA';

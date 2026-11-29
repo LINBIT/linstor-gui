@@ -5,7 +5,7 @@
 // Author: Liang Li <liang.li@linbit.com>
 
 import React, { useEffect, useState } from 'react';
-import { Alert, Card, Modal, Typography, message } from 'antd';
+import { Alert, Card, Modal, Typography, message } from '@app/components/ui';
 import { Tag } from '@app/components/Tag';
 import { Input } from '@app/components/Input';
 import { CheckCircleOutlined } from '@ant-design/icons';

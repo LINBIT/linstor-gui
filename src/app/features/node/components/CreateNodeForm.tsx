@@ -6,7 +6,7 @@
 
 import React, { useEffect } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { Form } from 'antd';
+import { Form } from '@app/components/ui';
 import { Input } from '@app/components/Input';
 import { Select } from '@app/components/Select';
 import { useNavigate, useParams } from 'react-router-dom';

@@ -7,7 +7,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { Modal, Dropdown, MenuProps, message } from 'antd';
+import { Modal, Dropdown, MenuProps, message } from '@app/components/ui';
 import { MoreOutlined, DeleteOutlined, PoweroffOutlined, SwapOutlined } from '@ant-design/icons';
 import { Button } from '@app/components/Button';
 import type { useUnmanageHA } from './useHA';

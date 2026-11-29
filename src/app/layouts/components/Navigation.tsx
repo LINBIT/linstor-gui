@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, MenuProps } from 'antd';
+import { Menu, MenuProps } from '@app/components/ui';
 import { useTranslation } from 'react-i18next';
 import {
   CloudServerOutlined,

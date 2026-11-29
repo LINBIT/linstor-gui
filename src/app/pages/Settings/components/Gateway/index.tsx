@@ -5,7 +5,7 @@
 // Author: Liang Li <liang.li@linbit.com>
 
 import React, { useEffect } from 'react';
-import { Form, Card, Alert, Typography, Space, Spin } from 'antd';
+import { Form, Card, Alert, Typography, Space, Spin } from '@app/components/ui';
 import { Input } from '@app/components/Input';
 import { Switch } from '@app/components/Switch';
 import { InlineFormItem } from '@app/components/InlineFormItem';

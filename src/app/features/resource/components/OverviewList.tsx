@@ -5,8 +5,8 @@
 // Author: Liang Li <liang.li@linbit.com>
 
 import { useCallback, useMemo, useRef, useState } from 'react';
-import { Form, Table } from 'antd';
-import type { TablePaginationConfig } from 'antd';
+import { Form, Table } from '@app/components/ui';
+import type { TablePaginationConfig } from '@app/components/ui';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 

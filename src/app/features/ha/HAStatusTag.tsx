@@ -5,7 +5,7 @@
 // Author: Liang Li <liang.li@linbit.com>
 
 import React from 'react';
-import { Tooltip } from 'antd';
+import { Tooltip } from '@app/components/ui';
 import { Tag } from '@app/components/Tag';
 import type { PromoterEntry, ReactorStatus } from './haStatus';
 import { PROMOTER_TOOLTIP_STYLES, renderPromoterTree } from './PromoterTree';

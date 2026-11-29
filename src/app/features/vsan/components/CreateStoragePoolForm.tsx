@@ -8,7 +8,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { logger } from '@app/utils/logger';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { Form, Modal, Tooltip, notification } from 'antd';
+import { Form, Modal, Tooltip, notification } from '@app/components/ui';
 import { Input } from '@app/components/Input';
 import { Select } from '@app/components/Select';
 
@@ -28,8 +28,8 @@ import {
   ErrorMessage,
 } from '../types';
 
-import { Table } from 'antd';
-import type { TableProps } from 'antd';
+import { Table } from '@app/components/ui';
+import type { TableProps } from '@app/components/ui';
 import { Checkbox } from '@app/components/Checkbox';
 import { InlineFormItem } from '@app/components/InlineFormItem';
 import { variablesOnly } from '@app/utils/mutation';

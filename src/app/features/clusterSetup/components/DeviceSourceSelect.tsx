@@ -5,7 +5,7 @@
 // Author: Liang Li <liang.li@linbit.com>
 
 import React from 'react';
-import { AutoComplete } from 'antd';
+import { AutoComplete } from '@app/components/ui';
 import { Select } from '@app/components/Select';
 import { useQuery } from '@tanstack/react-query';
 

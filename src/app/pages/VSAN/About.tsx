@@ -8,7 +8,7 @@ import { useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import PageBasic from '@app/components/PageBasic';
 
-import { Modal } from 'antd';
+import { Modal } from '@app/components/ui';
 import { Input } from '@app/components/Input';
 
 export const About = () => {

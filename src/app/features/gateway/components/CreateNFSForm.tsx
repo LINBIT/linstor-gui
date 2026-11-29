@@ -8,7 +8,7 @@ import React from 'react';
 import { logger } from '@app/utils/logger';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
-import { Form } from 'antd';
+import { Form } from '@app/components/ui';
 import { Checkbox } from '@app/components/Checkbox';
 import { InlineFormItem } from '@app/components/InlineFormItem';
 import { Input } from '@app/components/Input';

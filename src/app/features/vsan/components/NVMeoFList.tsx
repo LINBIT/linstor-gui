@@ -8,9 +8,9 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { deleteNVMeExport, getNVMeoFTarget } from '../api';
 
-import { notification, Space, Table } from 'antd';
+import { notification, Space, Table } from '@app/components/ui';
 import { Tag } from '@app/components/Tag';
-import type { TableProps } from 'antd';
+import type { TableProps } from '@app/components/ui';
 import { ErrorMessage, NVMeTarget } from '../types';
 import { REFETCH_INTERVAL } from '@app/const/time';
 import { CreateNVMEOfForm } from './CreateNVMEOfForm';

@@ -7,10 +7,10 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { logger } from '@app/utils/logger';
-import { Table, Popover, Space, Modal, Progress, Tooltip, notification } from 'antd';
+import { Table, Popover, Space, Modal, Progress, Tooltip, notification } from '@app/components/ui';
 import { Tag, type TagTone } from '@app/components/Tag';
 import { InputNumber } from '@app/components/InputNumber';
-import type { ColumnsType } from 'antd/es/table';
+import type { ColumnsType } from '@app/components/ui';
 import { getNodesFromVSAN, setNodeStandBy, setNodeMaintenance, getCloudStackNodes } from '../api';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';

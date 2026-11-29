@@ -5,11 +5,11 @@
 // Author: Liang Li <liang.li@linbit.com>
 
 import { useState, useMemo, useRef } from 'react';
-import { Space, Table, Dropdown, Modal, Spin, message } from 'antd';
+import { Space, Table, Dropdown, Modal, Spin, message } from '@app/components/ui';
 import { Tag } from '@app/components/Tag';
 import { Select } from '@app/components/Select';
 import { Input } from '@app/components/Input';
-import type { TableProps } from 'antd';
+import type { TableProps } from '@app/components/ui';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { EyeOutlined, MoreOutlined } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';

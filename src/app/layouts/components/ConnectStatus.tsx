@@ -7,7 +7,7 @@
 import React from 'react';
 
 import { useTranslation } from 'react-i18next';
-import { Tooltip } from 'antd';
+import { Tooltip } from '@app/components/ui';
 
 import './ConnectStatus.css';
 

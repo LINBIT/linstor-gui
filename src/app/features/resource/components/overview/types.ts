@@ -4,7 +4,7 @@
 //
 // Author: Liang Li <liang.li@linbit.com>
 
-import type { TableProps } from 'antd';
+import type { TableProps } from '@app/components/ui';
 import type { ResourceDefinition, VolumeDefinition } from '@app/features/resourceDefinition';
 import type { ResourceDataType, VolumeType } from '../../types';
 

@@ -6,7 +6,7 @@
 
 import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { Tabs, TabsProps } from 'antd';
+import { Tabs, TabsProps } from '@app/components/ui';
 import { useTranslation } from 'react-i18next';
 import { ExclamationCircleFilled } from '@ant-design/icons';
 

@@ -6,7 +6,7 @@
 
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Form } from 'antd';
+import { Alert, Form } from '@app/components/ui';
 import { Input } from '@app/components/Input';
 import { useNavigate } from 'react-router-dom';
 import { UIMode } from '@app/features/settings/types';

@@ -6,7 +6,7 @@
 
 import React, { useEffect } from 'react';
 import { logger } from '@app/utils/logger';
-import { Form, Modal } from 'antd';
+import { Form, Modal } from '@app/components/ui';
 import { Input } from '@app/components/Input';
 import { Select } from '@app/components/Select';
 import { useTranslation } from 'react-i18next';

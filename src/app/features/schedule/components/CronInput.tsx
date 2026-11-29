@@ -6,7 +6,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Modal, Space, Alert } from 'antd';
+import { Modal, Space, Alert } from '@app/components/ui';
 import { Input } from '@app/components/Input';
 import { CronExpressionParser } from 'cron-parser';
 import { Cron, CronError } from 'react-js-cron';

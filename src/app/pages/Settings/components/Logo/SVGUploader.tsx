@@ -6,7 +6,7 @@
 
 import React, { useEffect } from 'react';
 import { PlusOutlined } from '@ant-design/icons';
-import { Form, Upload, message } from 'antd';
+import { Form, Upload, message } from '@app/components/ui';
 import { Input } from '@app/components/Input';
 import { Switch } from '@app/components/Switch';
 import { InlineFormItem } from '@app/components/InlineFormItem';

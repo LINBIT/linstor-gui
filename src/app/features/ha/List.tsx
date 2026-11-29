@@ -6,7 +6,7 @@
 
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Table } from 'antd';
+import { Alert, Table } from '@app/components/ui';
 
 import { useHA } from './useHA';
 import { Button } from '@app/components/Button';

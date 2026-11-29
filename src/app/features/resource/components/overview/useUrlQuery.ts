@@ -5,7 +5,7 @@
 // Author: Liang Li <liang.li@linbit.com>
 
 import { useState } from 'react';
-import type { FormInstance } from 'antd';
+import type { FormInstance } from '@app/components/ui';
 import { useLocation } from 'react-router-dom';
 import type { ResourceDefinitionListQuery } from '@app/features/resourceDefinition';
 

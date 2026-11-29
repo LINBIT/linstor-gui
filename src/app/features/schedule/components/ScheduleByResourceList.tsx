@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { logger } from '@app/utils/logger';
-import { Form, Table, message, Space, Dropdown } from 'antd';
+import { Form, Table, message, Space, Dropdown } from '@app/components/ui';
 import { Tag } from '@app/components/Tag';
 import { Input } from '@app/components/Input';
 import { Button } from '@app/components/Button';
-import type { TableProps } from 'antd';
+import type { TableProps } from '@app/components/ui';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { MoreOutlined } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';

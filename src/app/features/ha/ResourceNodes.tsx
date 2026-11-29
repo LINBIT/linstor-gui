@@ -5,7 +5,7 @@
 // Author: Liang Li <liang.li@linbit.com>
 
 import React from 'react';
-import { Space, Tooltip } from 'antd';
+import { Space, Tooltip } from '@app/components/ui';
 import { Tag } from '@app/components/Tag';
 import { LoadingOutlined } from '@ant-design/icons';
 import { Link } from '@app/components/Link';

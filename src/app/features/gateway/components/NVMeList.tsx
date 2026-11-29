@@ -5,9 +5,9 @@
 // Author: Liang Li <liang.li@linbit.com>
 
 import React, { useState, useMemo } from 'react';
-import { Dropdown, Form, Modal, Space, Table } from 'antd';
+import { Dropdown, Form, Modal, Space, Table } from '@app/components/ui';
 import { Popconfirm } from '@app/components/Popconfirm';
-import type { TableProps } from 'antd';
+import type { TableProps } from '@app/components/ui';
 import { DownOutlined, MoreOutlined, RightOutlined } from '@ant-design/icons';
 import { Button } from '@app/components/Button';
 import { Input } from '@app/components/Input';

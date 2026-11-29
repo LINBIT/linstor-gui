@@ -4,7 +4,7 @@
 //
 // Author: Liang Li <liang.li@linbit.com>
 
-import type { TableProps } from 'antd';
+import type { TableProps } from '@app/components/ui';
 import { components } from '@app/apis/gatewayschema';
 
 /** The props antd hands a table's custom expand icon. */

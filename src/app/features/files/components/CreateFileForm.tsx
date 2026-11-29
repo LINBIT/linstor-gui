@@ -4,11 +4,10 @@
 //
 // Author: Liang Li <liang.li@linbit.com>
 
-import { Form } from 'antd';
+import { Form } from '@app/components/ui';
 import { Input } from '@app/components/Input';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import TextArea from 'antd/es/input/TextArea';
 
 import Button from '@app/components/Button';
 import { UIMode } from '@app/features/settings/types';
@@ -71,7 +70,7 @@ const CreateFileForm = () => {
           },
         ]}
       >
-        <TextArea rows={10} placeholder={t('content_placeholder')} />
+        <Input.TextArea rows={10} placeholder={t('content_placeholder')} />
       </Form.Item>
 
       <Form.Item>

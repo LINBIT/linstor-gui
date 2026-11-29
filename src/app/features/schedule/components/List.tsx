@@ -5,9 +5,9 @@
 // Author: Liang Li <liang.li@linbit.com>
 
 import { useState, type ComponentProps } from 'react';
-import { Form, Space, Table, Dropdown } from 'antd';
+import { Form, Space, Table, Dropdown } from '@app/components/ui';
 import { Input } from '@app/components/Input';
-import type { TableProps } from 'antd';
+import type { TableProps } from '@app/components/ui';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { MoreOutlined } from '@ant-design/icons';

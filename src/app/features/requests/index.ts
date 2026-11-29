@@ -7,7 +7,7 @@
 import createClient from 'openapi-fetch';
 import { paths } from '@app/apis/schema';
 import i18n from 'i18next';
-import { message } from 'antd';
+import { message } from '@app/components/ui';
 import { handleAPICallRes, toastsAreQuiet } from '@app/utils/toast';
 import { components } from '@app/apis/schema';
 import {

@@ -6,7 +6,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Layout, message, FloatButton, Grid, Modal } from 'antd';
+import { Layout, message, FloatButton, Grid, Modal } from '@app/components/ui';
 import { VerticalAlignTopOutlined } from '@ant-design/icons';
 import { IoMenuOutline } from 'react-icons/io5';
 import SVG from 'react-inlinesvg';

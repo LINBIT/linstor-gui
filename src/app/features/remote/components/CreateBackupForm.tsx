@@ -8,7 +8,7 @@ import { useState } from 'react';
 import { logger } from '@app/utils/logger';
 import { ApiError, unwrap } from '@app/features/requests';
 import { useMutation } from '@tanstack/react-query';
-import { Form, Modal, message } from 'antd';
+import { Form, Modal, message } from '@app/components/ui';
 import { Select } from '@app/components/Select';
 import { Button } from '@app/components/Button';
 

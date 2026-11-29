@@ -5,7 +5,7 @@
 // Author: Liang Li <liang.li@linbit.com>
 
 import React from 'react';
-import { Card, Space, Typography } from 'antd';
+import { Card, Space, Typography } from '@app/components/ui';
 import { CloudServerOutlined, DatabaseOutlined, RocketOutlined } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
 

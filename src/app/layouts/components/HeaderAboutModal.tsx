@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CloseOutlined } from '@ant-design/icons';
-import { Modal, Tooltip } from 'antd';
+import { Modal, Tooltip } from '@app/components/ui';
 import { Input } from '@app/components/Input';
 
 import { Button } from '@app/components/Button';

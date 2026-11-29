@@ -5,7 +5,7 @@
 // Author: Liang Li <liang.li@linbit.com>
 
 import React from 'react';
-import { Tooltip } from 'antd';
+import { Tooltip } from '@app/components/ui';
 import { useTranslation } from 'react-i18next';
 
 import { Tag } from '@app/components/Tag';

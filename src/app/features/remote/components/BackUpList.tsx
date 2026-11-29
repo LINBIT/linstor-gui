@@ -5,10 +5,10 @@
 // Author: Liang Li <liang.li@linbit.com>
 
 import { useMemo, useState } from 'react';
-import { Form, Space, Table, Dropdown } from 'antd';
+import { Form, Space, Table, Dropdown } from '@app/components/ui';
 import { Input } from '@app/components/Input';
 import { Button } from '@app/components/Button';
-import type { TableProps } from 'antd';
+import type { TableProps } from '@app/components/ui';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate, useLocation, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';

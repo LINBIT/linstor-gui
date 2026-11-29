@@ -10,9 +10,9 @@ import { getStoragePool } from '../api';
 import { vsanStoragePoolsKey } from '../const';
 import type { VsanStoragePool } from '../types';
 
-import { Table } from 'antd';
+import { Table } from '@app/components/ui';
 import { useTranslation } from 'react-i18next';
-import type { TableProps } from 'antd';
+import type { TableProps } from '@app/components/ui';
 import { REFETCH_INTERVAL } from '@app/const/time';
 import { formatBytes } from '@app/utils/size';
 import { DEFAULT_SP } from '@app/const/type';

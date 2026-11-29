@@ -6,7 +6,7 @@
 
 import React, { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Modal, Typography, message } from 'antd';
+import { Modal, Typography, message } from '@app/components/ui';
 import { Select } from '@app/components/Select';
 import { Button } from '@app/components/Button';
 import { useAllResourceDefinitions, useManageHA } from './useHA';

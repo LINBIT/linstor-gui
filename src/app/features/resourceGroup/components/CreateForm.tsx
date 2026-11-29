@@ -7,12 +7,12 @@
 import { useState, useEffect, useMemo } from 'react';
 import { logger } from '@app/utils/logger';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { Col, Divider, Form, message, Popover, Row } from 'antd';
+import { Col, Divider, Form, message, Popover, Row } from '@app/components/ui';
 import { Input } from '@app/components/Input';
 import { Select } from '@app/components/Select';
 import { Button } from '@app/components/Button';
 import { FormSkeleton } from '@app/components/FormSkeleton';
-import type { FormInstance } from 'antd/es/form';
+import type { FormInstance } from '@app/components/ui';
 import { useNavigate } from 'react-router-dom';
 import { sameList, uniqBy } from '@app/utils/collection';
 

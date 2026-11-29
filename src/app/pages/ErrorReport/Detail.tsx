@@ -7,7 +7,7 @@
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Card, Empty, Skeleton } from 'antd';
+import { Card, Empty, Skeleton } from '@app/components/ui';
 
 import PageBasic from '@app/components/PageBasic';
 import { getErrorReportById } from '@app/features/report';

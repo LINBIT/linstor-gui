@@ -5,10 +5,10 @@
 // Author: Liang Li <liang.li@linbit.com>
 
 import React, { useEffect, useState } from 'react';
-import { Alert, Dropdown, Form, Space, Table } from 'antd';
+import { Alert, Dropdown, Form, Space, Table } from '@app/components/ui';
 import { Tag } from '@app/components/Tag';
 import { Popconfirm } from '@app/components/Popconfirm';
-import type { TableProps } from 'antd';
+import type { TableProps } from '@app/components/ui';
 import { DownOutlined, MoreOutlined, RightOutlined } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@app/components/Button';

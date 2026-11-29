@@ -5,13 +5,13 @@
 // Author: Liang Li <liang.li@linbit.com>
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { Form, Space, Table, DatePicker, Dropdown } from 'antd';
+import { Form, Space, Table, DatePicker, Dropdown } from '@app/components/ui';
 import { Tag } from '@app/components/Tag';
 import { Select } from '@app/components/Select';
 import { Button } from '@app/components/Button';
 import { Link } from '@app/components/Link';
-import type { TableProps } from 'antd';
-import type { SortOrder } from 'antd/es/table/interface';
+import type { TableProps } from '@app/components/ui';
+import type { SortOrder } from '@app/components/ui';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { deleteReport, deleteReportBulk, getErrorReportPage, getErrorReports } from '../api';
 import { ErrorReport, ErrorReportPageQuery, ErrorReportSortField, GetErrorReportRequestQuery } from '../types';

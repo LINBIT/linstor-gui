@@ -5,10 +5,10 @@
 // Author: Liang Li <liang.li@linbit.com>
 
 import React, { useState } from 'react';
-import { Form, Table, Space, Dropdown, Modal } from 'antd';
+import { Form, Table, Space, Dropdown, Modal } from '@app/components/ui';
 import { Select } from '@app/components/Select';
 import { Button } from '@app/components/Button';
-import type { TableProps } from 'antd';
+import type { TableProps } from '@app/components/ui';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { CheckCircleFilled, CloseCircleFilled, MoreOutlined } from '@ant-design/icons';

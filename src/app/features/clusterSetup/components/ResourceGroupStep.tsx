@@ -5,7 +5,7 @@
 // Author: Liang Li <liang.li@linbit.com>
 
 import { forwardRef, useImperativeHandle, useState } from 'react';
-import { Alert, Form, Space, Typography } from 'antd';
+import { Alert, Form, Space, Typography } from '@app/components/ui';
 import { Input } from '@app/components/Input';
 import { InputNumber } from '@app/components/InputNumber';
 import { Select } from '@app/components/Select';

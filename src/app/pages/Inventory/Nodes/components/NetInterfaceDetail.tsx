@@ -6,7 +6,7 @@
 
 import { useState } from 'react';
 import { useQueries, useQuery } from '@tanstack/react-query';
-import { Modal } from 'antd';
+import { Modal } from '@app/components/ui';
 import { Button } from '@app/components/Button';
 import { Link } from '@app/components/Link';
 import { getNetWorkInterfaceByNode, NetWorkInterface } from '@app/features/ip';

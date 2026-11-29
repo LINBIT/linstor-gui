@@ -6,7 +6,7 @@
 
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Modal, Typography } from 'antd';
+import { Modal, Typography } from '@app/components/ui';
 import { Button } from '@app/components/Button';
 import { useFileContent } from './useHA';
 

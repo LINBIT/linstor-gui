@@ -5,7 +5,7 @@
 // Author: Liang Li <liang.li@linbit.com>
 
 import React from 'react';
-import { Alert } from 'antd';
+import { Alert } from '@app/components/ui';
 import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 

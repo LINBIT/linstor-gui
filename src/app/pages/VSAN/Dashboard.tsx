@@ -5,7 +5,7 @@
 // Author: Liang Li <liang.li@linbit.com>
 
 import { useTranslation } from 'react-i18next';
-import { Tabs, TabsProps } from 'antd';
+import { Tabs, TabsProps } from '@app/components/ui';
 
 import PageBasic from '@app/components/PageBasic';
 import { VSANNodeList } from '@app/features/vsan';

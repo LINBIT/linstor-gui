@@ -6,7 +6,7 @@
 
 import { useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Empty } from 'antd';
+import { Empty } from '@app/components/ui';
 import { useTranslation } from 'react-i18next';
 
 import PageBasic from '@app/components/PageBasic';

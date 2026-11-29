@@ -7,7 +7,7 @@
 // RestoreFrom component: select target resource to restore snapshot to
 import React, { useState } from 'react';
 import { logger } from '@app/utils/logger';
-import { AutoComplete, Form, message, Space } from 'antd';
+import { AutoComplete, Form, message, Space } from '@app/components/ui';
 import { Button } from '@app/components/Button';
 import { useMutation } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';

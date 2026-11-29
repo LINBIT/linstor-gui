@@ -5,7 +5,7 @@
 // Author: Liang Li <liang.li@linbit.com>
 
 import React, { useMemo, useState } from 'react';
-import { Alert, Collapse, Typography, message } from 'antd';
+import { Alert, Collapse, Typography, message } from '@app/components/ui';
 import { CopyOutlined } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
 

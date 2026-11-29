@@ -6,7 +6,7 @@
 
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Typography } from 'antd';
+import { Typography } from '@app/components/ui';
 
 import PageBasic from '@app/components/PageBasic';
 import { List } from '@app/features/files/components';

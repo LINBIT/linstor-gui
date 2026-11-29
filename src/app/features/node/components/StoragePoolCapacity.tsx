@@ -5,7 +5,7 @@
 // Author: Liang Li <liang.li@linbit.com>
 
 import React from 'react';
-import { Empty, Skeleton } from 'antd';
+import { Empty, Skeleton } from '@app/components/ui';
 import { WarningFilled } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
 

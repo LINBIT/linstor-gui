@@ -5,7 +5,7 @@
 // Author: Liang Li <liang.li@linbit.com>
 
 import { useMutation } from '@tanstack/react-query';
-import { Form, Modal } from 'antd';
+import { Form, Modal } from '@app/components/ui';
 import { Input } from '@app/components/Input';
 import { useTranslation } from 'react-i18next';
 

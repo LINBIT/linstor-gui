@@ -6,7 +6,7 @@
 
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Modal } from 'antd';
+import { Modal } from '@app/components/ui';
 import { Button } from '@app/components/Button';
 import type { useHADelete } from './useHADelete';
 

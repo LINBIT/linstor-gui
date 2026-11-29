@@ -6,8 +6,8 @@
 
 import { useEffect, useId, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
-import { Skeleton, Table } from 'antd';
-import type { TableProps } from 'antd';
+import { Skeleton, Table } from '@app/components/ui';
+import type { TableProps } from '@app/components/ui';
 import { CheckCircleFilled, CloseCircleFilled } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
 

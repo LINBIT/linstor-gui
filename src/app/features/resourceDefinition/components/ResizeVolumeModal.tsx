@@ -7,7 +7,7 @@
 import React, { useEffect } from 'react';
 import { logger } from '@app/utils/logger';
 import { Button } from '@app/components/Button';
-import { Form, Modal, Space, Spin, message } from 'antd';
+import { Form, Modal, Space, Spin, message } from '@app/components/ui';
 import { Input } from '@app/components/Input';
 import { Select } from '@app/components/Select';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';

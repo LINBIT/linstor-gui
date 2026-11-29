@@ -6,9 +6,9 @@
 
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Space, Table, notification } from 'antd';
+import { Space, Table, notification } from '@app/components/ui';
 import { Tag } from '@app/components/Tag';
-import type { TableProps } from 'antd';
+import type { TableProps } from '@app/components/ui';
 
 import { ErrorMessage, ISCSITarget } from '../types';
 import { deleteISCISExport, getISCSITarget } from '../api';

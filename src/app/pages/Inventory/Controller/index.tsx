@@ -5,7 +5,7 @@
 // Author: Liang Li <liang.li@linbit.com>
 
 import { useMemo, useState } from 'react';
-import { Collapse, Empty, Skeleton } from 'antd';
+import { Collapse, Empty, Skeleton } from '@app/components/ui';
 import { Tag } from '@app/components/Tag';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';

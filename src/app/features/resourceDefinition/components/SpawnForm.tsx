@@ -6,7 +6,7 @@
 
 import { useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
-import { Form, Modal } from 'antd';
+import { Form, Modal } from '@app/components/ui';
 import { Input } from '@app/components/Input';
 import { Button } from '@app/components/Button';
 

@@ -4,9 +4,9 @@
 //
 // Author: Liang Li <liang.li@linbit.com>
 
-import { Flex, Dropdown } from 'antd';
+import { Flex, Dropdown } from '@app/components/ui';
 import { Tag } from '@app/components/Tag';
-import type { TableProps } from 'antd';
+import type { TableProps } from '@app/components/ui';
 import { useTranslation } from 'react-i18next';
 import { MoreOutlined } from '@ant-design/icons';
 

@@ -8,7 +8,7 @@ import { useState, useEffect, useRef } from 'react';
 import { logger } from '@app/utils/logger';
 import { useTranslation } from 'react-i18next';
 import { useParams, useLocation, useNavigate } from 'react-router-dom';
-import { Typography, Skeleton, Spin, Card, Modal, message } from 'antd';
+import { Typography, Skeleton, Spin, Card, Modal, message } from '@app/components/ui';
 
 import PageBasic from '@app/components/PageBasic';
 import { Button } from '@app/components/Button';

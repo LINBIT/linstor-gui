@@ -7,8 +7,8 @@
 import React, { useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Card, Space, Tabs } from 'antd';
-import type { TabsProps } from 'antd';
+import { Card, Space, Tabs } from '@app/components/ui';
+import type { TabsProps } from '@app/components/ui';
 import { useMutation, useQuery } from '@tanstack/react-query';
 
 import PageBasic from '@app/components/PageBasic';

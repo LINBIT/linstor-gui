@@ -32,9 +32,44 @@ export default tseslint.config(
       // rules to recommended, which the code base is not ready for.
       'react-hooks/rules-of-hooks': 'error',
       'react-hooks/exhaustive-deps': 'warn',
-      // Design-system guard: these antd components have branded wrappers under
-      // @app/components — import those instead. The wrapper files themselves
-      // are exempted below.
+      // antd only enters through @app/components: the branded wrappers
+      // (@app/components/Button, Select, …) and @app/components/ui for the
+      // components without a wrapper yet. Then a component can be restyled or
+      // replaced in one place. The components and the antd setup are exempted
+      // below.
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: 'antd',
+              message: 'Import from @app/components/<Name> or @app/components/ui instead of antd.',
+            },
+          ],
+          patterns: [
+            {
+              group: ['antd/*'],
+              message: 'Import from @app/components/<Name> or @app/components/ui instead of antd.',
+            },
+          ],
+        },
+      ],
+      'react-refresh/only-export-components': ['warn', { allowConstantExport: true }],
+      '@typescript-eslint/no-explicit-any': 'warn',
+      '@typescript-eslint/no-unused-vars': [
+        'warn',
+        {
+          argsIgnorePattern: '^_',
+          varsIgnorePattern: '^_',
+        },
+      ],
+    },
+  },
+  {
+    // Inside @app/components antd is allowed, but these antd components have
+    // branded wrappers: other components use those, not the raw antd one.
+    files: ['src/app/components/**'],
+    rules: {
       'no-restricted-imports': [
         'error',
         {
@@ -58,19 +93,11 @@ export default tseslint.config(
           ],
         },
       ],
-      'react-refresh/only-export-components': ['warn', { allowConstantExport: true }],
-      '@typescript-eslint/no-explicit-any': 'warn',
-      '@typescript-eslint/no-unused-vars': [
-        'warn',
-        {
-          argsIgnorePattern: '^_',
-          varsIgnorePattern: '^_',
-        },
-      ],
     },
   },
   {
-    // The wrappers themselves must import the raw antd components they brand.
+    // The wrappers themselves import the raw antd components they brand, and
+    // the app root and its theme set antd up, and the test setup configures it.
     files: [
       'src/app/components/Button/**',
       'src/app/components/Popconfirm/**',
@@ -81,6 +108,9 @@ export default tseslint.config(
       'src/app/components/Input/**',
       'src/app/components/InputNumber/**',
       'src/app/components/Tag/**',
+      'src/app/index.tsx',
+      'src/app/const/antdTheme.ts',
+      'src/setupTests.ts',
     ],
     rules: {
       'no-restricted-imports': 'off',

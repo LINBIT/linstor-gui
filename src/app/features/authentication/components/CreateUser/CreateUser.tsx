@@ -5,7 +5,7 @@
 // Author: Liang Li <liang.li@linbit.com>
 
 import React, { useState } from 'react';
-import { Form, Modal } from 'antd';
+import { Form, Modal } from '@app/components/ui';
 import { Input } from '@app/components/Input';
 import Button from '@app/components/Button';
 

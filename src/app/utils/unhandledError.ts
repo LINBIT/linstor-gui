@@ -4,7 +4,7 @@
 //
 // Author: Liang Li <liang.li@linbit.com>
 
-import { message } from 'antd';
+import { message } from '@app/components/ui';
 import i18n from 'i18next';
 
 import { ApiError } from '@app/features/requests';

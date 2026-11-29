@@ -7,7 +7,7 @@
 import { SizeInput } from '@app/components/SizeInput';
 import { useTranslation } from 'react-i18next';
 import { logger } from '@app/utils/logger';
-import { Form, Modal, notification } from 'antd';
+import { Form, Modal, notification } from '@app/components/ui';
 import { Button } from '@app/components/Button';
 import { useEffect, useState } from 'react';
 import { clusterPrivateVolumeSizeKib } from '../const';

@@ -5,8 +5,8 @@
 // Author: Liang Li <liang.li@linbit.com>
 
 import React from 'react';
-import { Form, Space, Dropdown, Tooltip } from 'antd';
-import type { FormInstance } from 'antd';
+import { Form, Space, Dropdown, Tooltip } from '@app/components/ui';
+import type { FormInstance } from '@app/components/ui';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { uniqBy } from '@app/utils/collection';
