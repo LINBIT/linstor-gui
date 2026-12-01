@@ -8,6 +8,9 @@
     "on monday"
   ],
   "timezone": "Europe/Vienna",
+  "constraints": {
+    "npm": "^11"
+  },
   "updateNotScheduled": false,
   "semanticCommits": "enabled",
   "semanticCommitScope": "deps",

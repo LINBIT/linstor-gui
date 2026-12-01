@@ -9,6 +9,7 @@
 
 ### Fixed
 
+- Weekly dependency update not opened because Renovate's npm 12 refused to update the lock file
 - DRBD Reactor list showing a configuration as Stopped after saving it, until the page was reloaded
 - Changing pages no longer reloads and rewrites the GUI settings in the key-value store
 - Snapshot restore to a new resource failing for good on retry with "already exists" after a step had failed; a retry now continues from the failed step, and a deployed target is refused before anything is written
