@@ -172,7 +172,7 @@ describe('useResourceDefinitions Hook', () => {
       });
 
       await waitFor(() => {
-        expect(queryClient.getQueriesData({ queryKey: ['getResources', query] })).toBeDefined();
+        expect(queryClient.getQueryData(['getResources', query])).toEqual(mockResourceDefinitionData);
       });
     });
 
@@ -182,7 +182,7 @@ describe('useResourceDefinitions Hook', () => {
       });
 
       await waitFor(() => {
-        expect(queryClient.getQueriesData({ queryKey: ['getResources', undefined] })).toBeDefined();
+        expect(queryClient.getQueryData(['getResources', undefined])).toEqual(mockResourceDefinitionData);
       });
     });
 

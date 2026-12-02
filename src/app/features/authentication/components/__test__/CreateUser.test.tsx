@@ -40,6 +40,10 @@ describe('CreateUser', () => {
     expect(await screen.findByText('Please input your username!')).toBeInTheDocument();
 
     fireEvent.change(screen.getByLabelText('Username'), { target: { value: 'bob' } });
+    fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'abcd' } });
+    submit();
+    expect(await screen.findByText('Password must be at least 5 characters long!')).toBeInTheDocument();
+
     fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'abcde' } });
     fireEvent.change(screen.getByLabelText('Confirm password'), { target: { value: 'abcdf' } });
     submit();

@@ -4,6 +4,7 @@
 
 ### Changed
 
+- Unit tests that could never fail replaced with tests of the real code
 - Dashboard chart loads together with its data; the setup wizard, the faulty resources table and the controller token prompt load only when shown
 - Dependency updates are opened when they are released instead of weekly on Mondays
 - Update dependencies
