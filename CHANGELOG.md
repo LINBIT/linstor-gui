@@ -4,6 +4,7 @@
 
 ### Changed
 
+- Dependency updates are opened when they are released instead of weekly on Mondays
 - Update dependencies
 - The resource list is fetched once per poll for the whole page instead of once per view
 - Pages use antd only through the GUI's own components (@app/components), enforced by a lint rule

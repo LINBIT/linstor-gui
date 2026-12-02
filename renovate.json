@@ -4,14 +4,9 @@
     "config:recommended",
     ":semanticCommitTypeAll(build)"
   ],
-  "schedule": [
-    "on monday"
-  ],
-  "timezone": "Europe/Vienna",
   "constraints": {
     "npm": "^11"
   },
-  "updateNotScheduled": false,
   "semanticCommits": "enabled",
   "semanticCommitScope": "deps",
   "commitBody": null,
@@ -21,7 +16,7 @@
   ],
   "packageRules": [
     {
-      "description": "Minor and patch updates of everything in one MR a week",
+      "description": "Minor and patch updates of everything in one MR",
       "matchUpdateTypes": [
         "minor",
         "patch"
@@ -43,6 +38,13 @@
         "@types/node"
       ],
       "allowedVersions": "<25"
+    },
+    {
+      "description": "Renovate updates the lock file with npm 11 (constraints above); npm 12 refuses some of its tarballs",
+      "matchDepNames": [
+        "npm"
+      ],
+      "allowedVersions": "<12"
     },
     {
       "description": "The js-yaml override keeps openapi-typescript's YAML parser on 4.x, which it needs",
