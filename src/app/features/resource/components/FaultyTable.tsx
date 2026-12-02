@@ -1,0 +1,109 @@
+// SPDX-License-Identifier: GPL-3.0
+//
+// Copyright (c) 2024 LINBIT
+//
+// Author: Liang Li <liang.li@linbit.com>
+
+import { Table } from '@app/components/ui';
+import type { TableProps } from '@app/components/ui';
+import { CheckCircleFilled, CloseCircleFilled } from '@ant-design/icons';
+import { useTranslation } from 'react-i18next';
+
+import { formatTime } from '@app/utils/time';
+import { generateUUID } from '@app/utils/stringUtils';
+import { ResourceDataType } from '../types';
+import { getResourceState, Resource, getFaultyVolumeNumbers } from '@app/utils/resource';
+import { Link } from '@app/components/Link';
+import { Tag } from '@app/components/Tag';
+import { connectionStatus } from './overview/rows';
+
+/** The Dashboard's faulty resources. Its own module: a healthy cluster never shows it, so never loads the table. */
+const FaultyTable = ({ resources }: { resources: ResourceDataType[] }) => {
+  const { t } = useTranslation(['common', 'resource']);
+
+  const columns: TableProps<ResourceDataType>['columns'] = [
+    {
+      title: t('common:name'),
+      key: 'name',
+      dataIndex: 'name',
+      render: (item) => {
+        return <Link to={`/storage-configuration/resource-overview?resource=${item}`}>{item}</Link>;
+      },
+    },
+    {
+      title: t('common:node'),
+      key: 'node_name',
+      dataIndex: 'node_name',
+      render: (node_name) => {
+        return <Link to={`/inventory/nodes/${node_name}`}>{node_name}</Link>;
+      },
+    },
+    {
+      title: t('common:volume_number_short'),
+      key: 'volume_number',
+      render: (_, item) => {
+        const faultyVolumes = getFaultyVolumeNumbers(item as Resource);
+        return <span>{faultyVolumes.length > 0 ? faultyVolumes.join(', ') : '-'}</span>;
+      },
+    },
+    {
+      title: t('common:created_on'),
+      key: 'create_timestamp',
+      dataIndex: 'create_timestamp',
+      render: (create_timestamp) => {
+        return <span>{formatTime(create_timestamp)}</span>;
+      },
+    },
+    {
+      title: t('common:usage_status'),
+      key: 'in_use',
+      dataIndex: 'in_use',
+      render: (_, item) => {
+        const in_use = item.state?.in_use;
+        const usage = in_use ? 'InUse' : 'Unused';
+        return (
+          <span>
+            {in_use ? (
+              <span className="text-(--icon-success)">
+                <CheckCircleFilled className="text-[16px]" />
+              </span>
+            ) : (
+              <span className="text-(--icon-muted)">
+                <CloseCircleFilled className="text-[16px]" />
+              </span>
+            )}
+            <span className="ml-2">{usage}</span>
+          </span>
+        );
+      },
+    },
+    {
+      title: t('common:connection_status'),
+      key: 'connection_status',
+      // Tagged as in the Resource Overview's node table.
+      render: (_, item) => {
+        const status = connectionStatus(item);
+        return <Tag tone={status === 'OK' ? 'success' : 'danger'}>{status}</Tag>;
+      },
+    },
+    {
+      title: t('common:state'),
+      key: 'state',
+      render: (_, item) => {
+        const state = getResourceState(item as Resource);
+        return <Tag tone={state.includes('Inconsistent') ? 'danger' : 'info'}>{state}</Tag>;
+      },
+    },
+  ];
+
+  return (
+    <Table<ResourceDataType>
+      columns={columns}
+      dataSource={resources}
+      pagination={false}
+      rowKey={(item) => item?.uuid || generateUUID()}
+    />
+  );
+};
+
+export default FaultyTable;

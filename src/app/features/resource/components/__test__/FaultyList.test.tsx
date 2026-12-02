@@ -75,6 +75,13 @@ const createQueryClient = () =>
     },
   });
 
+// The table is a lazy chunk: wait until it has rendered.
+const renderTable = async (component: React.ReactElement) => {
+  const result = renderWithProviders(component);
+  await screen.findByRole('table');
+  return result;
+};
+
 const renderWithProviders = (component: React.ReactElement) => {
   const queryClient = createQueryClient();
   return render(
@@ -169,27 +176,27 @@ describe('FaultyList', () => {
       },
     ];
 
-    it('should render table when faulty resources exist', () => {
+    it('should render table when faulty resources exist', async () => {
       mockQuery({
         data: mockFaultyResources,
         isLoading: false,
         error: null,
       } as any);
 
-      renderWithProviders(<FaultyList />);
+      await renderTable(<FaultyList />);
 
       expect(screen.getByRole('table')).toBeInTheDocument();
       expect(screen.queryByText('All resources are healthy')).not.toBeInTheDocument();
     });
 
-    it('should render correct table headers', () => {
+    it('should render correct table headers', async () => {
       mockQuery({
         data: mockFaultyResources,
         isLoading: false,
         error: null,
       } as any);
 
-      renderWithProviders(<FaultyList />);
+      await renderTable(<FaultyList />);
 
       expect(screen.getByText('Name')).toBeInTheDocument();
       expect(screen.getByText('Node')).toBeInTheDocument();
@@ -199,14 +206,14 @@ describe('FaultyList', () => {
       expect(screen.getByText('State')).toBeInTheDocument();
     });
 
-    it('should render resource data in table rows', () => {
+    it('should render resource data in table rows', async () => {
       mockQuery({
         data: mockFaultyResources,
         isLoading: false,
         error: null,
       } as any);
 
-      renderWithProviders(<FaultyList />);
+      await renderTable(<FaultyList />);
 
       expect(screen.getByText('faulty-resource-1')).toBeInTheDocument();
       expect(screen.getByText('faulty-resource-2')).toBeInTheDocument();
@@ -229,7 +236,7 @@ describe('FaultyList', () => {
   });
 
   describe('Navigation', () => {
-    it('should navigate to resource overview when clicking resource name', () => {
+    it('should navigate to resource overview when clicking resource name', async () => {
       const mockFaultyResources = [
         {
           name: 'test-resource',
@@ -245,14 +252,14 @@ describe('FaultyList', () => {
         isLoading: false,
       });
 
-      renderWithProviders(<FaultyList />);
+      await renderTable(<FaultyList />);
 
       const resourceLink = screen.getByRole('link', { name: 'test-resource' });
       expect(resourceLink).toBeInTheDocument();
       expect(resourceLink).toHaveAttribute('href', '/storage-configuration/resource-overview?resource=test-resource');
     });
 
-    it('should navigate to node page when clicking node name', () => {
+    it('should navigate to node page when clicking node name', async () => {
       const mockFaultyResources = [
         {
           name: 'test-resource',
@@ -268,7 +275,7 @@ describe('FaultyList', () => {
         isLoading: false,
       });
 
-      renderWithProviders(<FaultyList />);
+      await renderTable(<FaultyList />);
 
       const nodeLink = screen.getByRole('link', { name: 'test-node' });
       expect(nodeLink).toBeInTheDocument();
@@ -277,7 +284,7 @@ describe('FaultyList', () => {
   });
 
   describe('Usage Status Display', () => {
-    it('should show InUse status with green icon for used resources', () => {
+    it('should show InUse status with green icon for used resources', async () => {
       const mockFaultyResources = [
         {
           name: 'used-resource',
@@ -293,12 +300,12 @@ describe('FaultyList', () => {
         isLoading: false,
       });
 
-      renderWithProviders(<FaultyList />);
+      await renderTable(<FaultyList />);
 
       expect(screen.getByText('InUse')).toBeInTheDocument();
     });
 
-    it('should show Unused status with grey icon for unused resources', () => {
+    it('should show Unused status with grey icon for unused resources', async () => {
       const mockFaultyResources = [
         {
           name: 'unused-resource',
@@ -314,14 +321,14 @@ describe('FaultyList', () => {
         isLoading: false,
       });
 
-      renderWithProviders(<FaultyList />);
+      await renderTable(<FaultyList />);
 
       expect(screen.getByText('Unused')).toBeInTheDocument();
     });
   });
 
   describe('Connection Status Display', () => {
-    it('should show OK for resources with no connections', () => {
+    it('should show OK for resources with no connections', async () => {
       const mockFaultyResources = [
         {
           name: 'no-conn-resource',
@@ -339,12 +346,12 @@ describe('FaultyList', () => {
         isLoading: false,
       });
 
-      renderWithProviders(<FaultyList />);
+      await renderTable(<FaultyList />);
 
       expect(screen.getByText('OK')).toBeInTheDocument();
     });
 
-    it('should show failure details for disconnected resources', () => {
+    it('should show failure details for disconnected resources', async () => {
       const mockFaultyResources = [
         {
           name: 'failed-conn-resource',
@@ -366,12 +373,12 @@ describe('FaultyList', () => {
         isLoading: false,
       });
 
-      renderWithProviders(<FaultyList />);
+      await renderTable(<FaultyList />);
 
       expect(screen.getByText('node2 Connection timeout')).toBeInTheDocument();
     });
 
-    it('tags the connection status and the state as the Resource Overview does', () => {
+    it('tags the connection status and the state as the Resource Overview does', async () => {
       mockQuery({
         data: [
           {
@@ -394,7 +401,7 @@ describe('FaultyList', () => {
         isLoading: false,
       });
 
-      renderWithProviders(<FaultyList />);
+      await renderTable(<FaultyList />);
 
       const toneOf = (text: string) => screen.getByText(text).closest('.ant-tag')?.getAttribute('data-tone');
       expect(toneOf('node2 Connecting')).toBe('danger');
@@ -402,7 +409,7 @@ describe('FaultyList', () => {
       expect(toneOf('state-r1')).toBe('info');
     });
 
-    it('should show OK for connected resources', () => {
+    it('should show OK for connected resources', async () => {
       const mockFaultyResources = [
         {
           name: 'connected-resource',
@@ -424,12 +431,12 @@ describe('FaultyList', () => {
         isLoading: false,
       });
 
-      renderWithProviders(<FaultyList />);
+      await renderTable(<FaultyList />);
 
       expect(screen.getByText('OK')).toBeInTheDocument();
     });
 
-    it('should handle multiple connection failures', () => {
+    it('should handle multiple connection failures', async () => {
       const mockFaultyResources = [
         {
           name: 'multi-fail-resource',
@@ -452,7 +459,7 @@ describe('FaultyList', () => {
         isLoading: false,
       });
 
-      renderWithProviders(<FaultyList />);
+      await renderTable(<FaultyList />);
 
       expect(screen.getByText('node2 Timeout,node3 Network error')).toBeInTheDocument();
     });

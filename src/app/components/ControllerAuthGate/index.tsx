@@ -4,12 +4,9 @@
 //
 // Author: Liang Li <liang.li@linbit.com>
 
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Card, Form, Spin, Typography } from 'antd';
-import { Input } from '@app/components/Input';
-
-import { Button } from '@app/components/Button';
+import { Spin } from 'antd';
 import { ApiError, get, unwrap } from '@app/features/requests';
 import {
   CONTROLLER_AUTH_REQUIRED_EVENT,
@@ -21,6 +18,10 @@ import {
 } from '@app/utils/controllerAuth';
 import { compareVersions } from '@app/utils/version';
 import { MIN_API_VERSION } from '@app/hooks';
+
+// The prompt (Card, Form, Typography, Alert…) is lazy: every load passes
+// through the gate, but only a session without a valid token sees the prompt.
+const ControllerTokenPrompt = lazy(() => import('./ControllerTokenPrompt'));
 
 const TOKEN_AUTH_PROPERTY = 'Auth/TokenAuthenticationEnabled';
 
@@ -47,7 +48,6 @@ interface ControllerAuthGateProps {
 
 const ControllerAuthGate = ({ children }: ControllerAuthGateProps) => {
   const { t } = useTranslation();
-  const [form] = Form.useForm<{ token: string }>();
   const [state, setState] = useState<AuthState>('checking');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -208,49 +208,23 @@ const ControllerAuthGate = ({ children }: ControllerAuthGateProps) => {
     return <>{children}</>;
   }
 
+  // Light markup while checking: this shows on every load.
+  const checking = (
+    <div className="w-full max-w-[520px] rounded-lg border border-[color:var(--border-subtle)] bg-[var(--bg-page)] shadow-sm py-12 flex flex-col items-center gap-4">
+      <Spin size="large" />
+      <span className="text-[var(--text-muted)]">{t('settings:controller_auth_checking')}</span>
+    </div>
+  );
+
   return (
     <main className="min-h-screen bg-[var(--bg-surface)] flex items-center justify-center px-4">
-      <Card className="w-full max-w-[520px] shadow-sm">
-        {state === 'checking' ? (
-          <div className="py-12 flex flex-col items-center gap-4">
-            <Spin size="large" />
-            <Typography.Text type="secondary">{t('settings:controller_auth_checking')}</Typography.Text>
-          </div>
-        ) : (
-          <div className="flex flex-col gap-4">
-            <div>
-              <Typography.Title level={3} className="!mb-2">
-                {t('settings:controller_auth_required_title')}
-              </Typography.Title>
-              <Typography.Paragraph type="secondary" className="!mb-0">
-                {t('settings:controller_auth_required_text')}
-              </Typography.Paragraph>
-            </div>
-
-            {errorMessage ? <Alert type="error" title={errorMessage} showIcon /> : null}
-
-            <Form form={form} layout="vertical" onFinish={handleSubmit}>
-              <Form.Item
-                label={t('settings:controller_auth_token')}
-                name="token"
-                rules={[{ required: true, message: t('settings:controller_auth_token_required') }]}
-              >
-                <Input.Password
-                  placeholder={t('settings:controller_auth_token_placeholder')}
-                  autoComplete="off"
-                  autoFocus
-                />
-              </Form.Item>
-
-              <div className="flex justify-end">
-                <Button type="primary" htmlType="submit" loading={submitting}>
-                  {t('common:continue')}
-                </Button>
-              </div>
-            </Form>
-          </div>
-        )}
-      </Card>
+      {state === 'checking' ? (
+        checking
+      ) : (
+        <Suspense fallback={checking}>
+          <ControllerTokenPrompt errorMessage={errorMessage} submitting={submitting} onSubmit={handleSubmit} />
+        </Suspense>
+      )}
     </main>
   );
 };

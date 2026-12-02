@@ -4,22 +4,20 @@
 //
 // Author: Liang Li <liang.li@linbit.com>
 
-import { useEffect, useId, useRef } from 'react';
+import { Suspense, lazy, useEffect, useId, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
-import { Skeleton, Table } from '@app/components/ui';
-import type { TableProps } from '@app/components/ui';
-import { CheckCircleFilled, CloseCircleFilled } from '@ant-design/icons';
+import { Skeleton } from '@app/components/ui';
 import { useTranslation } from 'react-i18next';
 
-import { formatTime } from '@app/utils/time';
-import { generateUUID } from '@app/utils/stringUtils';
 import { ResourceDataType } from '../types';
-import { getResourceState, Resource, getFaultyVolumeNumbers } from '@app/utils/resource';
 import { useFaultyResources } from '../hooks/useFaultyResources';
 import { isFocusFaulty } from '../faultyFocus';
-import { Link } from '@app/components/Link';
-import { Tag } from '@app/components/Tag';
-import { connectionStatus } from './overview/rows';
+
+// The table (antd's Table with its Select, Checkbox, Radio…) is only needed
+// when something is faulty; a healthy cluster's Dashboard doesn't load it.
+const FaultyTable = lazy(() => import('./FaultyTable'));
+
+const ListSkeleton = () => <Skeleton active title={false} paragraph={{ rows: 3 }} />;
 
 export const FaultyList = () => {
   const { t } = useTranslation(['common', 'resource']);
@@ -36,81 +34,6 @@ export const FaultyList = () => {
     if (focused && !isLoading) sectionRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
   }, [focused, isLoading, location.key]);
 
-  const columns: TableProps<ResourceDataType>['columns'] = [
-    {
-      title: t('common:name'),
-      key: 'name',
-      dataIndex: 'name',
-      render: (item) => {
-        return <Link to={`/storage-configuration/resource-overview?resource=${item}`}>{item}</Link>;
-      },
-    },
-    {
-      title: t('common:node'),
-      key: 'node_name',
-      dataIndex: 'node_name',
-      render: (node_name) => {
-        return <Link to={`/inventory/nodes/${node_name}`}>{node_name}</Link>;
-      },
-    },
-    {
-      title: t('common:volume_number_short'),
-      key: 'volume_number',
-      render: (_, item) => {
-        const faultyVolumes = getFaultyVolumeNumbers(item as Resource);
-        return <span>{faultyVolumes.length > 0 ? faultyVolumes.join(', ') : '-'}</span>;
-      },
-    },
-    {
-      title: t('common:created_on'),
-      key: 'create_timestamp',
-      dataIndex: 'create_timestamp',
-      render: (create_timestamp) => {
-        return <span>{formatTime(create_timestamp)}</span>;
-      },
-    },
-    {
-      title: t('common:usage_status'),
-      key: 'in_use',
-      dataIndex: 'in_use',
-      render: (_, item) => {
-        const in_use = item.state?.in_use;
-        const usage = in_use ? 'InUse' : 'Unused';
-        return (
-          <span>
-            {in_use ? (
-              <span className="text-(--icon-success)">
-                <CheckCircleFilled className="text-[16px]" />
-              </span>
-            ) : (
-              <span className="text-(--icon-muted)">
-                <CloseCircleFilled className="text-[16px]" />
-              </span>
-            )}
-            <span className="ml-2">{usage}</span>
-          </span>
-        );
-      },
-    },
-    {
-      title: t('common:connection_status'),
-      key: 'connection_status',
-      // Tagged as in the Resource Overview's node table.
-      render: (_, item) => {
-        const status = connectionStatus(item);
-        return <Tag tone={status === 'OK' ? 'success' : 'danger'}>{status}</Tag>;
-      },
-    },
-    {
-      title: t('common:state'),
-      key: 'state',
-      render: (_, item) => {
-        const state = getResourceState(item as Resource);
-        return <Tag tone={state.includes('Inconsistent') ? 'danger' : 'info'}>{state}</Tag>;
-      },
-    },
-  ];
-
   return (
     <section
       ref={sectionRef}
@@ -123,14 +46,11 @@ export const FaultyList = () => {
       </h2>
       {/* "All healthy" only once the resources are known to be. */}
       {isLoading ? (
-        <Skeleton active title={false} paragraph={{ rows: 3 }} />
+        <ListSkeleton />
       ) : resources?.length ? (
-        <Table<ResourceDataType>
-          columns={columns}
-          dataSource={(resources as ResourceDataType[]) ?? []}
-          pagination={false}
-          rowKey={(item) => item?.uuid || generateUUID()}
-        />
+        <Suspense fallback={<ListSkeleton />}>
+          <FaultyTable resources={resources as ResourceDataType[]} />
+        </Suspense>
       ) : (
         <div className="mt-[20px] text-[var(--text-muted)]">{t('common:all_resources_are_healthy')}</div>
       )}

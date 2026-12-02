@@ -4,7 +4,7 @@
 //
 // Author: Liang Li <liang.li@linbit.com>
 
-import React, { Suspense, lazy } from 'react';
+import React, { Suspense, lazy, useEffect } from 'react';
 import { Skeleton } from 'antd';
 import './index.css';
 import { useWindowSize, useThemeMode } from '@app/hooks';
@@ -20,8 +20,16 @@ import { ChartLegend } from './ChartLegend';
 
 // apexcharts is the largest chunk the GUI ships (~710 kB). Loaded lazily, it
 // downloads alongside the storage pool request instead of holding back the
-// whole page that shows this card.
-const Chart = lazy(() => import('@app/components/Chart'));
+// whole page that shows this card. The download starts when the card (or its
+// skeleton) mounts, not when the pools have arrived and the chart renders:
+// otherwise the two requests run one after the other.
+const loadChart = () => import('@app/components/Chart');
+const Chart = lazy(loadChart);
+const usePreloadChart = () => {
+  useEffect(() => {
+    void loadChart();
+  }, []);
+};
 
 /** The chart's place while the pools or the chart library load: as tall as the chart, so nothing below it moves. */
 const ChartSkeleton: React.FC<{ height: number }> = ({ height }) => (
@@ -30,6 +38,7 @@ const ChartSkeleton: React.FC<{ height: number }> = ({ height }) => (
 
 /** The whole overview card before anything is known, not even whether there are pools to chart. */
 export const StoragePoolInfoSkeleton: React.FC = () => {
+  usePreloadChart();
   const { height } = useWindowSize();
   return (
     <div className="border-2 border-[color:var(--border-subtle)] rounded px-[34px] py-[30px]">
@@ -40,6 +49,7 @@ export const StoragePoolInfoSkeleton: React.FC = () => {
 };
 
 export const StoragePoolInfo: React.FC = () => {
+  usePreloadChart();
   const { mode } = useThemeMode();
   const { height } = useWindowSize();
 

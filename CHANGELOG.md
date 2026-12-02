@@ -4,6 +4,7 @@
 
 ### Changed
 
+- Dashboard chart loads together with its data; the setup wizard, the faulty resources table and the controller token prompt load only when shown
 - Dependency updates are opened when they are released instead of weekly on Mondays
 - Update dependencies
 - The resource list is fetched once per poll for the whole page instead of once per view

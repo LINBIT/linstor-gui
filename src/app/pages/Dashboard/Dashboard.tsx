@@ -4,18 +4,26 @@
 //
 // Author: Liang Li <liang.li@linbit.com>
 
-import React, { useState } from 'react';
+import React, { Suspense, lazy, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import PageBasic from '@app/components/PageBasic';
 import { StoragePoolInfo, StoragePoolInfoSkeleton } from '@app/components/StoragePoolInfo';
 import { FaultyList } from '@app/features/resource';
-import { SetupClusterCard, SetupClusterWizard, useClusterEmpty } from '@app/features/clusterSetup';
+import { SetupClusterCard, useClusterEmpty } from '@app/features/clusterSetup';
+
+// Only an empty cluster offers the wizard, and only after a click: its forms
+// (Steps, InputNumber, Radio, Table…) are not part of every Dashboard load.
+const SetupClusterWizard = lazy(() =>
+  import('@app/features/clusterSetup/components/SetupClusterWizard').then((m) => ({ default: m.SetupClusterWizard })),
+);
 
 const Dashboard: React.FunctionComponent = () => {
   const { t } = useTranslation(['dashboard', 'common']);
   const { empty, dismissed, isFetched, dismiss, refetch } = useClusterEmpty();
   const [wizardOpen, setWizardOpen] = useState(false);
+  // Mounted from the first click on, so closing still animates.
+  const [wizardUsed, setWizardUsed] = useState(false);
 
   // Don't flash either layout before the node count resolves: the overview's
   // shape, as most clusters have nodes and land on it.
@@ -34,9 +42,23 @@ const Dashboard: React.FunctionComponent = () => {
       {showSetup ? (
         <>
           <div className="mb-4">
-            <SetupClusterCard onStart={() => setWizardOpen(true)} onDismiss={dismiss} />
+            <SetupClusterCard
+              onStart={() => {
+                setWizardUsed(true);
+                setWizardOpen(true);
+              }}
+              onDismiss={dismiss}
+            />
           </div>
-          <SetupClusterWizard open={wizardOpen} onClose={() => setWizardOpen(false)} onCompleted={() => refetch()} />
+          {wizardUsed && (
+            <Suspense fallback={null}>
+              <SetupClusterWizard
+                open={wizardOpen}
+                onClose={() => setWizardOpen(false)}
+                onCompleted={() => refetch()}
+              />
+            </Suspense>
+          )}
         </>
       ) : (
         <>
