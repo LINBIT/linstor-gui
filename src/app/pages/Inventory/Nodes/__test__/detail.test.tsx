@@ -422,7 +422,7 @@ describe('NodeDetail', () => {
 
     expect(tableRows(panel)).toHaveLength(10);
     expect(panel).toHaveTextContent('Total 12 items');
-    fireEvent.click(within(panel).getByTitle('2'));
+    fireEvent.click(within(panel).getByRole('button', { name: 'Page 2' }));
     expect(await within(panel).findByRole('link', { name: 'res12' })).toBeInTheDocument();
     expect(tableRows(panel)).toHaveLength(2);
   });

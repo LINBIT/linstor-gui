@@ -93,12 +93,16 @@ afterAll(() => {
 // may be circular references" for data that has none. Only that exact message
 // is dropped.
 const RC_UTIL_FALSE_CYCLE = 'Warning: Warning: There may be circular references';
+// react-js-cron 6.0.2 always passes antd's Select a suffixIcon prop (undefined
+// unless read-only), and antd 6.7 warns about the prop's mere presence. The
+// cron editor cannot avoid it; only that exact message is dropped.
+const CRON_SELECT_SUFFIX_ICON = 'Warning: [antd: Select] `suffixIcon` is deprecated.';
 
 const unexpectedLogs: ['error' | 'warn', unknown[]][] = [];
 const reportError = console.error;
 console.error = (...args: unknown[]) => {
   const [format, , stack] = args;
-  if (format === RC_UTIL_FALSE_CYCLE) {
+  if (format === RC_UTIL_FALSE_CYCLE || (typeof format === 'string' && format.startsWith(CRON_SELECT_SUFFIX_ICON))) {
     return;
   }
   const [, component] = args;

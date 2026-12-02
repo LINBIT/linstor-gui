@@ -18,10 +18,10 @@ test('the row expand buttons of a table have a name', async ({ page }) => {
 });
 
 // The storage pool table scrolls sideways, so antd adds an aria-hidden row
-// that measures the columns with copies of their titles, Select all included.
+// that measures the columns with copies of their titles, the header checkbox included.
 test('keyboard focus never lands in the hidden column-measuring row', async ({ page }) => {
   await page.goto('#/inventory/storage-pools');
-  await expect(page.getByRole('checkbox', { name: 'Select all' })).toBeVisible();
+  await expect(page.getByRole('checkbox', { name: 'Select current page' })).toBeVisible();
   const measured = page.locator('.ant-table-measure-row input');
   await expect(measured).toHaveCount(1);
 

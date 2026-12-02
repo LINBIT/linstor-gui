@@ -369,7 +369,7 @@ describe('error report List from REST 1.30.0 (paged on the controller)', () => {
     renderList();
     await waitFor(() => expect(shownIds()).toHaveLength(10));
 
-    fireEvent.click(screen.getByRole('listitem', { name: '3' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Page 3' }));
     await waitFor(() => expect(shownIds()).toHaveLength(5));
     expect(lastPageQuery()).toMatchObject({ limit: 10, offset: 20 });
     expect(shownIds()[0]).toBe('R004-000000');
@@ -384,7 +384,7 @@ describe('error report List from REST 1.30.0 (paged on the controller)', () => {
   it('sorts on the controller and starts over from page one', async () => {
     renderList();
     await waitFor(() => expect(shownIds()).toHaveLength(10));
-    fireEvent.click(screen.getByRole('listitem', { name: '2' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Page 2' }));
     await waitFor(() => expect(lastPageQuery()).toMatchObject({ offset: 10 }));
 
     fireEvent.click(header('Node'));
@@ -443,7 +443,7 @@ describe('error report List from REST 1.30.0 (paged on the controller)', () => {
   it('filters by module on the controller and goes back to page one', async () => {
     renderList();
     await waitFor(() => expect(shownIds()).toHaveLength(10));
-    fireEvent.click(screen.getByRole('listitem', { name: '2' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Page 2' }));
     await waitFor(() => expect(lastPageQuery()).toMatchObject({ offset: 10 }));
 
     fireEvent.mouseDown(screen.getAllByRole('combobox')[1]);
@@ -456,7 +456,7 @@ describe('error report List from REST 1.30.0 (paged on the controller)', () => {
   it('search writes the filter to the URL and starts over from page one', async () => {
     renderList();
     await waitFor(() => expect(shownIds()).toHaveLength(10));
-    fireEvent.click(screen.getByRole('listitem', { name: '2' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Page 2' }));
     await waitFor(() => expect(lastPageQuery()).toMatchObject({ offset: 10 }));
 
     fireEvent.mouseDown(screen.getAllByRole('combobox')[0]);
@@ -478,7 +478,7 @@ describe('error report List from REST 1.30.0 (paged on the controller)', () => {
   it('steps back when a delete empties the last page', async () => {
     renderList();
     await waitFor(() => expect(shownIds()).toHaveLength(10));
-    fireEvent.click(screen.getByRole('listitem', { name: '3' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Page 3' }));
     await waitFor(() => expect(shownIds()).toHaveLength(5));
 
     // The five reports on page 3 go away (e.g. deleted from another tab).
@@ -498,7 +498,7 @@ describe('error report List from REST 1.30.0 (paged on the controller)', () => {
     await waitFor(() => expect(shownIds()).toHaveLength(10));
 
     fireEvent.click(screen.getAllByRole('checkbox')[1]); // R024 on page 1
-    fireEvent.click(screen.getByRole('listitem', { name: '2' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Page 2' }));
     await waitFor(() => expect(shownIds()[0]).toBe('R014-000000'));
     fireEvent.click(screen.getAllByRole('checkbox')[1]); // R014 on page 2
 

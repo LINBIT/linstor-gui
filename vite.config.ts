@@ -163,6 +163,10 @@ export default defineConfig(({ mode, command }) => {
       cssCodeSplit: true,
       // Vite's default oxc minifier; terser took 95% of the build time.
       rolldownOptions: {
+        // Rolldown 1.3 (Vite 8.4) moves modules that every lazy page shares
+        // (antd's Button, Form, Modal…) into the entry to save chunk loads,
+        // which tripled it to 1.2 MB. Without that pass the entry is 262 kB.
+        experimental: { chunkOptimization: { avoidRedundantChunkLoads: false } },
         // Our own modules only matter for their exports, so an unused export
         // of a feature barrel (e.g. node's chart components behind useNodes)
         // no longer drags apexcharts into every page. i18n.ts initialises on

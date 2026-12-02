@@ -323,7 +323,7 @@ describe('node List', () => {
     const { container } = renderList();
     await waitFor(() => expect(rows(container)).toHaveLength(2));
 
-    fireEvent.click(screen.getByRole('listitem', { name: '2' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Page 2' }));
 
     await waitFor(() => expect(getNodes).toHaveBeenLastCalledWith({ limit: 10, offset: 10, nodes: undefined }));
     // offset counts items, so the pager has to divide by the page size.

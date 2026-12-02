@@ -379,7 +379,7 @@ describe('resource group List', () => {
     renderList();
     await screen.findByText('rg-alpha');
 
-    fireEvent.click(screen.getByRole('listitem', { name: '3' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Page 3' }));
 
     await waitFor(() =>
       expect(getResourceGroups).toHaveBeenLastCalledWith({ limit: 10, offset: 20, resource_groups: undefined }),

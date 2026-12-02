@@ -33,7 +33,7 @@ const INLINE = [
  */
 const InlineFormItem = ({ className, extra, ...props }: FormItemProps) => {
   const classes = [INLINE, extra ? 'mb-1!' : '', className].filter(Boolean).join(' ');
-  const item = <Form.Item layout="horizontal" colon={false} labelAlign="left" className={classes} {...props} />;
+  const item = <Form.Item layout="horizontal" colon={false} labelAlign="start" className={classes} {...props} />;
   if (!extra) {
     return item;
   }

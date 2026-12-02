@@ -227,7 +227,7 @@ describe('resourceDefinition List', () => {
     vi.mocked(getResourceDefinitionCount).mockResolvedValue({ data: { count: 25 } } as never);
     await renderList();
 
-    fireEvent.click(await screen.findByTitle('2'));
+    fireEvent.click(await screen.findByRole('button', { name: 'Page 2' }));
     await waitFor(() =>
       expect(getResourceDefinition).toHaveBeenLastCalledWith({
         limit: 10,

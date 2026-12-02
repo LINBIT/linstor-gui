@@ -65,7 +65,9 @@ export default defineConfig<MockOptions>({
       reuseExistingServer: false,
     },
     {
-      command: `npx vite preview --host 127.0.0.1 --port ${guiPort} --strictPort`,
+      // One preview per scenario; Vite 8.4 refuses a second one for the same
+      // project unless told to.
+      command: `npx vite preview --host 127.0.0.1 --port ${guiPort} --strictPort --bypass-lock`,
       // The mock also stands in for linstor-gateway where a scenario does.
       env: {
         VITE_LINSTOR_API_HOST: `http://127.0.0.1:${mockPort}`,
