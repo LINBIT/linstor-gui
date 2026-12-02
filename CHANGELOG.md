@@ -4,6 +4,7 @@
 
 ### Changed
 
+- Tests for the Gateway create forms, the Grafana stats page and the Dashboard chart's hover in a real browser
 - Unit tests that could never fail replaced with tests of the real code
 - Dashboard chart loads together with its data; the setup wizard, the faulty resources table and the controller token prompt load only when shown
 - Dependency updates are opened when they are released instead of weekly on Mondays
@@ -13,6 +14,7 @@
 
 ### Fixed
 
+- Dashboard chart not marking the hovered node's bars and name: hovering redrew the chart and dropped the marks
 - Create Node and the cluster setup wizard always creating a PLAIN satellite connection, leaving new nodes of an SSL cluster OFFLINE; both now offer PLAIN or SSL, defaulting to what the cluster's nodes use
 - Weekly dependency update not opened because Renovate's npm 12 refused to update the lock file
 - DRBD Reactor list showing a configuration as Stopped after saving it, until the page was reloaded

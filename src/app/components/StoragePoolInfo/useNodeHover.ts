@@ -4,7 +4,7 @@
 //
 // Author: Liang Li <liang.li@linbit.com>
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { HOVERED_NODE_CLEAR_DELAY } from './constants';
 import { buildHoveredNodes, setHoveredNodeSegmentsState, setHoveredXAxisLabelState } from './chartDom';
 import type { HoveredNode, SeriesItem } from './types';
@@ -18,7 +18,7 @@ type NodeHoverInput = {
 
 /**
  * Which node's column the pointer is over. The hover regions are measured
- * from the rendered chart (again after a resize); entering one marks that
+ * from the rendered chart, again after each redraw; entering one marks that
  * node's segments and axis label, and leaving it clears them after a short
  * delay so the pointer can move onto the node's tooltip.
  */
@@ -29,6 +29,9 @@ export const useNodeHover = ({ categories, series, height, isPending }: NodeHove
   const activeHoveredNodeIndexRef = useRef<number | null>(null);
   const [hoverableNodes, setHoverableNodes] = useState<HoveredNode[]>([]);
   const [hoveredNode, setHoveredNode] = useState<HoveredNode | null>(null);
+  // Counts apexcharts draws, so marks set on the SVG can be set again after one.
+  const [drawCount, setDrawCount] = useState(0);
+  const categoriesRef = useRef(categories);
 
   const clearActiveHoveredNode = () => {
     if (activeHoveredNodeIndexRef.current === null) {
@@ -40,12 +43,13 @@ export const useNodeHover = ({ categories, series, height, isPending }: NodeHove
     activeHoveredNodeIndexRef.current = null;
   };
 
-  const clearHoveredNodeTimer = () => {
+  // Stable: the chart options hold it, and new options make apexcharts redraw.
+  const clearHoveredNodeTimer = useCallback(() => {
     if (hideHoveredNodeTimerRef.current) {
       clearTimeout(hideHoveredNodeTimerRef.current);
       hideHoveredNodeTimerRef.current = null;
     }
-  };
+  }, []);
 
   const scheduleHoveredNodeClear = () => {
     clearHoveredNodeTimer();
@@ -100,22 +104,37 @@ export const useNodeHover = ({ categories, series, height, isPending }: NodeHove
     scheduleHoveredNodeClear();
   };
 
+  // Measured in the next frame, once the chart's layout has settled.
+  const scheduleHoverableNodesUpdate = useCallback(() => {
+    if (hoverableNodesFrameRef.current !== null) {
+      window.cancelAnimationFrame(hoverableNodesFrameRef.current);
+    }
+
+    hoverableNodesFrameRef.current = window.requestAnimationFrame(() => {
+      hoverableNodesFrameRef.current = null;
+      setHoverableNodes(buildHoveredNodes(chartContainerRef.current, categoriesRef.current));
+    });
+  }, []);
+
+  // apexcharts drew the chart (first time, new data, resize): the regions may
+  // have moved and the SVG holding the marks was replaced. Stable, as the
+  // chart options hold it.
+  const handleChartDrawn = useCallback(() => {
+    const activeIndex = activeHoveredNodeIndexRef.current;
+    if (activeIndex !== null) {
+      setHoveredNodeSegmentsState(chartContainerRef.current, activeIndex, true);
+      setHoveredXAxisLabelState(chartContainerRef.current, activeIndex, true);
+    }
+    scheduleHoverableNodesUpdate();
+    setDrawCount((count) => count + 1);
+  }, [scheduleHoverableNodesUpdate]);
+
   useEffect(() => {
+    categoriesRef.current = categories;
     if (isPending || categories.length === 0) {
       setHoverableNodes([]);
       return;
     }
-
-    const scheduleHoverableNodesUpdate = () => {
-      if (hoverableNodesFrameRef.current !== null) {
-        window.cancelAnimationFrame(hoverableNodesFrameRef.current);
-      }
-
-      hoverableNodesFrameRef.current = window.requestAnimationFrame(() => {
-        hoverableNodesFrameRef.current = null;
-        setHoverableNodes(buildHoveredNodes(chartContainerRef.current, categories));
-      });
-    };
 
     const container = chartContainerRef.current;
     const resizeObserver =
@@ -140,7 +159,7 @@ export const useNodeHover = ({ categories, series, height, isPending }: NodeHove
       window.removeEventListener('resize', scheduleHoverableNodesUpdate);
       resizeObserver?.disconnect();
     };
-  }, [categories, series, height, isPending]);
+  }, [categories, series, height, isPending, scheduleHoverableNodesUpdate]);
 
   useEffect(() => {
     if (!hoveredNode) {
@@ -168,6 +187,8 @@ export const useNodeHover = ({ categories, series, height, isPending }: NodeHove
   return {
     chartContainerRef,
     hoveredNode,
+    drawCount,
+    handleChartDrawn,
     clearHoveredNodeTimer,
     scheduleHoveredNodeClear,
     handleChartContainerMouseMove,

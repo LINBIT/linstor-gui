@@ -12,6 +12,8 @@ type SeriesHighlightInput = {
   chartContainerRef: React.RefObject<HTMLDivElement | null>;
   series: SeriesItem[];
   hoveredNode: HoveredNode | null;
+  /** Changes on every chart draw, which drops the marks set on the old SVG. */
+  drawCount: number;
 };
 
 /**
@@ -19,7 +21,7 @@ type SeriesHighlightInput = {
  * rendered bars: across all nodes from the bottom legend, only the hovered
  * node's segment from its tooltip.
  */
-export const useSeriesHighlight = ({ chartContainerRef, series, hoveredNode }: SeriesHighlightInput) => {
+export const useSeriesHighlight = ({ chartContainerRef, series, hoveredNode, drawCount }: SeriesHighlightInput) => {
   const [highlightedLegendIndexes, setHighlightedLegendIndexes] = useState<number[]>([]);
   const [highlightedSeriesIndexes, setHighlightedSeriesIndexes] = useState<number[]>([]);
   const [isBottomLegendHover, setIsBottomLegendHover] = useState(false);
@@ -38,7 +40,7 @@ export const useSeriesHighlight = ({ chartContainerRef, series, hoveredNode }: S
       const isHovered = highlightedSeriesIndexes.includes(index);
       setHoveredSeriesState(container, index, isHovered, nodeIndex);
     });
-  }, [series, highlightedSeriesIndexes, isBottomLegendHover, hoveredNode, chartContainerRef]);
+  }, [series, highlightedSeriesIndexes, isBottomLegendHover, hoveredNode, chartContainerRef, drawCount]);
 
   return {
     highlightedLegendIndexes,

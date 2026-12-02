@@ -186,17 +186,10 @@ const GrafanaStats: React.FC = () => {
     }
 
     return (
-      <iframe
-        src={url}
-        title={title}
-        loading="eager"
-        onLoad={() => setLoading(false)}
-        onError={() => {
-          setError(t('settings:failed_to_load_dashboard'));
-          setLoading(false);
-        }}
-        className="block"
-      />
+      // No load/error handlers: React attaches no error listener to an iframe
+      // and browsers fire none for a frame that fails, so a Grafana that is down
+      // shows its own error inside the panel.
+      <iframe src={url} title={title} loading="eager" className="block" />
     );
   };
 

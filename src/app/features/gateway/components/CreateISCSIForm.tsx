@@ -180,8 +180,8 @@ const CreateISCSIForm = () => {
       <Form.List name="service_ips">
         {(fields, { add, remove }, { errors }) => (
           <>
-            {fields.map((field) => (
-              <Form.Item required={false} key={field.key}>
+            {fields.map(({ key, ...field }) => (
+              <Form.Item required={false} key={key}>
                 <Form.Item
                   {...field}
                   validateTrigger={['onChange', 'onBlur']}

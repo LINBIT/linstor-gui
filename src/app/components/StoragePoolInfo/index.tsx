@@ -4,7 +4,7 @@
 //
 // Author: Liang Li <liang.li@linbit.com>
 
-import React, { Suspense, lazy, useEffect } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo } from 'react';
 import { Skeleton } from 'antd';
 import './index.css';
 import { useWindowSize, useThemeMode } from '@app/hooks';
@@ -57,6 +57,8 @@ export const StoragePoolInfo: React.FC = () => {
   const {
     chartContainerRef,
     hoveredNode,
+    drawCount,
+    handleChartDrawn,
     clearHoveredNodeTimer,
     scheduleHoveredNodeClear,
     handleChartContainerMouseMove,
@@ -68,11 +70,22 @@ export const StoragePoolInfo: React.FC = () => {
     setHighlightedSeriesIndexes,
     isBottomLegendHover,
     setIsBottomLegendHover,
-  } = useSeriesHighlight({ chartContainerRef, series: chartData.series, hoveredNode });
+  } = useSeriesHighlight({
+    chartContainerRef,
+    series: chartData.series,
+    hoveredNode,
+    drawCount,
+  });
 
   const hoveredChartItem = hoveredChartItemOf(chartData.series, highlightedSeriesIndexes);
 
-  const options = buildChartOptions(mode, chartData.categories, clearHoveredNodeTimer);
+  // Built once per data/theme: react-apexcharts compares the handlers in the
+  // options by identity and redraws the whole chart on a new one, which wipes
+  // the hover marks set on the SVG.
+  const options = useMemo(
+    () => buildChartOptions(mode, chartData.categories, clearHoveredNodeTimer, handleChartDrawn),
+    [mode, chartData.categories, clearHoveredNodeTimer, handleChartDrawn],
+  );
 
   const nodeCount = chartData.categories.length;
   const chartWidth = nodeCount * 400;

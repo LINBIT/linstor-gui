@@ -285,11 +285,11 @@ const CreateNFSForm = () => {
       <Form.List name="allowed_ips">
         {(fields, { add, remove }, { errors }) => (
           <>
-            {fields.map((field, index) => (
+            {fields.map(({ key, ...field }, index) => (
               <Form.Item
                 label={index === 0 ? <span className="flex items-center gap-1">{t('nfs:allowed_ips')}</span> : ''}
                 required={false}
-                key={field.key}
+                key={key}
                 tooltip={t('nfs:allowed_ips_tooltip')}
               >
                 <Form.Item

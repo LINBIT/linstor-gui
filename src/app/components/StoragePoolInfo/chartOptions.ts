@@ -10,8 +10,14 @@ import { formatBytes } from '@app/utils/size';
 import { setHoveredSegmentState } from './chartDom';
 
 /** The stacked bar chart's options; `onSegmentEnter` runs when the pointer
- *  enters a bar segment, before the segment is marked hovered. */
-export const buildChartOptions = (mode: ThemeMode, categories: string[], onSegmentEnter: () => void): ApexOptions => ({
+ *  enters a bar segment, before the segment is marked hovered, and `onDrawn`
+ *  after every (re)draw, which replaces the SVG the hover marks sit on. */
+export const buildChartOptions = (
+  mode: ThemeMode,
+  categories: string[],
+  onSegmentEnter: () => void,
+  onDrawn: () => void,
+): ApexOptions => ({
   chart: {
     // Axis/label text follows the theme (apex can't read CSS vars)
     foreColor: themeTokens['text/secondary'][mode],
@@ -22,6 +28,8 @@ export const buildChartOptions = (mode: ThemeMode, categories: string[], onSegme
       show: false,
     },
     events: {
+      mounted: () => onDrawn(),
+      updated: () => onDrawn(),
       dataPointMouseEnter: (_event, chartContext, config) => {
         onSegmentEnter();
         if (config) setHoveredSegmentState(chartContext, config.seriesIndex, config.dataPointIndex, true);

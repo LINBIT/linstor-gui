@@ -10,7 +10,7 @@ import { buildChartOptions } from '../chartOptions';
 
 describe('buildChartOptions', () => {
   it('is a stacked bar chart over the given nodes without apex legend or toolbar', () => {
-    const options = buildChartOptions('light', ['n1', 'n2'], vi.fn());
+    const options = buildChartOptions('light', ['n1', 'n2'], vi.fn(), vi.fn());
     expect(options.chart?.stacked).toBe(true);
     expect(options.chart?.toolbar?.show).toBe(false);
     expect(options.legend?.show).toBe(false);
@@ -19,7 +19,7 @@ describe('buildChartOptions', () => {
 
   // apex can't read CSS variables, so the options carry the tokens' values.
   it.each(['light', 'dark'] as const)('follows the %s theme', (mode) => {
-    const options = buildChartOptions(mode, [], vi.fn());
+    const options = buildChartOptions(mode, [], vi.fn(), vi.fn());
     expect(options.chart?.foreColor).toBe(themeTokens['text/secondary'][mode]);
     expect(options.stroke?.colors).toEqual([themeTokens['bg/page'][mode]]);
     expect(options.grid?.borderColor).toBe(themeTokens['border/subtle'][mode]);
@@ -28,7 +28,7 @@ describe('buildChartOptions', () => {
 
   it('reports a segment the pointer enters and marks it until the pointer leaves', () => {
     const onSegmentEnter = vi.fn();
-    const options = buildChartOptions('light', ['n1'], onSegmentEnter);
+    const options = buildChartOptions('light', ['n1'], onSegmentEnter, vi.fn());
     const root = document.createElement('div');
     // The handlers only read the chart instance's root element.
     const chart = { el: root } as never;
@@ -44,5 +44,14 @@ describe('buildChartOptions', () => {
 
     options.chart?.events?.dataPointMouseLeave?.(new MouseEvent('mouseleave'), chart, config);
     expect(segment).not.toHaveClass('storage-pool-hovered-segment');
+  });
+
+  it('reports every draw, the first and each redraw, so the hover marks can be set again', () => {
+    const onDrawn = vi.fn();
+    const options = buildChartOptions('light', ['n1'], vi.fn(), onDrawn);
+
+    options.chart?.events?.mounted?.({} as never, {} as never);
+    options.chart?.events?.updated?.({} as never, {} as never);
+    expect(onDrawn).toHaveBeenCalledTimes(2);
   });
 });
