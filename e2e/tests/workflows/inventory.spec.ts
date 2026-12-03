@@ -42,6 +42,34 @@ test('a node is added, listed and deleted', async ({ page }) => {
   await expect(rowWith(page, 'e2e-node')).toHaveCount(0);
 });
 
+test('a node of an SSL cluster is added with an SSL connection on its port', async ({ page }) => {
+  await page.goto('#/inventory/nodes');
+  await page.goto('#/inventory/nodes/create');
+  await page.getByLabel('Name', { exact: true }).fill('e2e-ssl');
+  await page.getByLabel('IP', { exact: true }).fill('10.0.9.10');
+  // The mock's nodes use PLAIN, so the form opens on PLAIN; picking SSL moves the port.
+  await expect(page.getByRole('radio', { name: 'Plain' })).toBeChecked();
+  await page.getByText('SSL', { exact: true }).click();
+  await expect(page.getByLabel('Port', { exact: true })).toHaveValue('3367');
+
+  const request = page.waitForRequest((r) => r.method() === 'POST' && /\/v1\/nodes$/.test(r.url()));
+  await page.getByRole('button', { name: 'Submit' }).click();
+  expect((await request).postDataJSON().net_interfaces).toEqual([
+    { name: 'default', address: '10.0.9.10', satellite_port: 3367, satellite_encryption_type: 'SSL', is_active: true },
+  ]);
+  await expect(toast(page, "New node 'e2e-ssl' registered.")).toBeVisible();
+
+  // Read back from the controller: the node's edit form shows the SSL connection.
+  await page.goto('#/inventory/nodes/edit/e2e-ssl');
+  await expect(page.getByLabel('IP', { exact: true })).toHaveValue('10.0.9.10');
+  await expect(page.getByRole('radio', { name: 'SSL' })).toBeChecked();
+  await expect(page.getByLabel('Port', { exact: true })).toHaveValue('3367');
+
+  await page.goto('#/inventory/nodes');
+  await deleteFromRowMenu(page, 'e2e-ssl');
+  await expect(toast(page, "Node 'e2e-ssl' deleted.")).toBeVisible();
+});
+
 test('a node whose name is taken is refused, and the form keeps what was typed', async ({ page }) => {
   await page.goto('#/inventory/nodes');
   await page.goto('#/inventory/nodes/create');

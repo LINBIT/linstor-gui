@@ -9,6 +9,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { Form } from '@app/components/ui';
 import { Input } from '@app/components/Input';
 import { Select } from '@app/components/Select';
+import { Radio } from '@app/components/Radio';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
@@ -18,7 +19,6 @@ import { FormSkeleton } from '@app/components/FormSkeleton';
 import {
   createNode,
   getNodes,
-  NetInterfaceEncryptionType,
   NodeCreateRequestBody,
   NodeType,
   updateNetwork,
@@ -28,11 +28,18 @@ import {
 } from '@app/features/node';
 import { capitalize } from '@app/utils/stringUtils';
 import { fullySuccess, unwrap } from '@app/features/requests';
+import {
+  clusterSatelliteEncryption,
+  DEFAULT_SATELLITE_PORT,
+  portForEncryption,
+  type SatelliteEncryption,
+} from '../satelliteConnection';
 
 type FormType = {
   name: string;
   address: string;
   satellite_port: number;
+  satellite_encryption_type: SatelliteEncryption;
   type: NodeType;
 };
 
@@ -45,7 +52,7 @@ const CreateNodeForm = ({ editing }: CreateNodeFormProps) => {
   const [form] = Form.useForm<FormType>();
   const [defaultNetwork, setDefaultNetwork] = React.useState<UpdateNetInterfaceRequestBody>();
 
-  const { t } = useTranslation(['node', 'common']);
+  const { t } = useTranslation(['node', 'common', 'node_detail']);
 
   const backToList = () => {
     navigate(-1);
@@ -60,21 +67,53 @@ const CreateNodeForm = ({ editing }: CreateNodeFormProps) => {
   });
 
   // Fill the form whenever the node arrives (react-query 5 has no onSuccess on queries).
+  // The fields show the interface the controller connects through, the one
+  // the update changes.
   useEffect(() => {
     const currentNode = nodeDetail?.data?.[0];
 
     if (currentNode) {
+      const active = currentNode.net_interfaces?.find((e) => e.is_active) ?? currentNode.net_interfaces?.[0];
       const initialData = {
         name: currentNode?.name,
-        address: currentNode?.net_interfaces?.[0].address,
-        satellite_port: currentNode?.net_interfaces?.[0].satellite_port,
+        address: active?.address,
+        satellite_port: active?.satellite_port,
+        satellite_encryption_type: active?.satellite_encryption_type ?? 'PLAIN',
         type: capitalize(currentNode?.type) as NodeType,
       };
 
-      setDefaultNetwork(currentNode?.net_interfaces?.find((e) => e.is_active));
+      setDefaultNetwork(active);
       form.setFieldsValue(initialData);
     }
   }, [nodeDetail, form]);
+
+  // A new node connects the way the cluster's nodes do: on an SSL cluster its
+  // satellite only listens with SSL. Loaded alongside, the form opens at once.
+  const { data: clusterNodes } = useQuery({
+    queryKey: ['getNodes', undefined],
+    queryFn: () => getNodes(undefined),
+    enabled: !editing,
+  });
+
+  useEffect(() => {
+    if (editing || !clusterNodes || form.isFieldTouched('satellite_encryption_type')) {
+      return;
+    }
+    const encryption = clusterSatelliteEncryption(clusterNodes.data);
+    form.setFieldsValue({
+      satellite_encryption_type: encryption,
+      ...(form.isFieldTouched('satellite_port') ? {} : { satellite_port: DEFAULT_SATELLITE_PORT[encryption] }),
+    });
+  }, [clusterNodes, editing, form]);
+
+  // The port follows the connection type unless another port was typed.
+  const onValuesChange = (changed: Partial<FormType>) => {
+    const to = changed.satellite_encryption_type;
+    if (to) {
+      const from: SatelliteEncryption = to === 'SSL' ? 'PLAIN' : 'SSL';
+      form.setFieldValue('satellite_port', portForEncryption(form.getFieldValue('satellite_port'), from, to));
+    }
+  };
 
   const updateNodeNetworkMutation = useMutation({
     mutationFn: (data: { node: string; netinterface: string; body: UpdateNetInterfaceRequestBody }) =>
@@ -104,6 +143,7 @@ const CreateNodeForm = ({ editing }: CreateNodeFormProps) => {
           name: defaultNetwork?.name as string,
           address: values.address,
           satellite_port: values.satellite_port,
+          satellite_encryption_type: values.satellite_encryption_type,
         },
       };
 
@@ -130,7 +170,7 @@ const CreateNodeForm = ({ editing }: CreateNodeFormProps) => {
           name: 'default',
           address: values.address,
           satellite_port: values.satellite_port,
-          satellite_encryption_type: 'PLAIN' as NetInterfaceEncryptionType,
+          satellite_encryption_type: values.satellite_encryption_type,
           is_active: true,
         },
       ],
@@ -141,7 +181,7 @@ const CreateNodeForm = ({ editing }: CreateNodeFormProps) => {
 
   // The form fills in from the node once it is there; until then its shape.
   if (editing && nodeLoading) {
-    return <FormSkeleton fields={4} className="max-w-[500px]" />;
+    return <FormSkeleton fields={5} className="max-w-[500px]" />;
   }
 
   return (
@@ -151,8 +191,10 @@ const CreateNodeForm = ({ editing }: CreateNodeFormProps) => {
       layout="vertical"
       form={form}
       onFinish={onFinish}
+      onValuesChange={onValuesChange}
       initialValues={{
-        satellite_port: 3366,
+        satellite_port: DEFAULT_SATELLITE_PORT.PLAIN,
+        satellite_encryption_type: 'PLAIN',
         type: 'Satellite',
       }}
     >
@@ -203,6 +245,13 @@ const CreateNodeForm = ({ editing }: CreateNodeFormProps) => {
         tooltip={t('node:ip_tooltip')}
       >
         <Input placeholder={t('node_detail:please_input_ip_address')} />
+      </Form.Item>
+
+      <Form.Item name="satellite_encryption_type" label={t('node_detail:encryption_type')}>
+        <Radio.Group>
+          <Radio value="PLAIN">{t('node_detail:plain')}</Radio>
+          <Radio value="SSL">{t('node_detail:ssl')}</Radio>
+        </Radio.Group>
       </Form.Item>
 
       <Form.Item

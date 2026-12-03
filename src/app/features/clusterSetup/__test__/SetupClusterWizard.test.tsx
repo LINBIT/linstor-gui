@@ -202,6 +202,53 @@ describe('SetupClusterWizard', () => {
     });
   });
 
+  describe('connection type', () => {
+    const encryption = (row: number) => screen.getByRole('combobox', { name: `Encryption Type ${row}` });
+    const port = (row: number) => screen.getByRole('spinbutton', { name: `Port ${row}` });
+
+    it('creates SSL nodes on 3367 and says so in the review', async () => {
+      renderWizard();
+      await pickOption(encryption(1), 'SSL');
+      expect(port(1)).toHaveValue('3367');
+      // A new row connects like the one before it.
+      fireEvent.click(button('plus Add another node'));
+      expect(port(2)).toHaveValue('3367');
+
+      fireEvent.change(screen.getByRole('textbox', { name: 'Name 1' }), { target: { value: 'gui01' } });
+      fireEvent.change(screen.getByRole('textbox', { name: 'IP address 1' }), { target: { value: '10.0.0.1' } });
+      fireEvent.change(screen.getByRole('textbox', { name: 'Name 2' }), { target: { value: 'gui02' } });
+      fireEvent.change(screen.getByRole('textbox', { name: 'IP address 2' }), { target: { value: '10.0.0.2' } });
+      fireEvent.click(button('Next'));
+      await screen.findByText('Storage pool name');
+      fireEvent.click(button('Skip'));
+      await screen.findByText('Resource group name');
+      fireEvent.click(button('Skip'));
+      await screen.findByRole('button', { name: 'Create cluster' });
+
+      expect(screen.getByText('gui02 (10.0.0.2:3367, SSL)')).toBeInTheDocument();
+      await create();
+      for (const [name, address] of [
+        ['gui01', '10.0.0.1'],
+        ['gui02', '10.0.0.2'],
+      ]) {
+        expect(createNode).toHaveBeenCalledWith({
+          name,
+          type: 'Satellite',
+          net_interfaces: [
+            { name: 'default', address, satellite_port: 3367, satellite_encryption_type: 'SSL', is_active: true },
+          ],
+        });
+      }
+    });
+
+    it('keeps a port that was typed when the connection type changes', async () => {
+      renderWizard();
+      fireEvent.change(port(1), { target: { value: '4000' } });
+      await pickOption(encryption(1), 'SSL');
+      expect(port(1)).toHaveValue('4000');
+    });
+  });
+
   describe('review', () => {
     it('lists what will be created before anything is sent', async () => {
       renderWizard();

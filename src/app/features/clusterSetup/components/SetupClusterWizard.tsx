@@ -16,6 +16,11 @@ import { useTranslation } from 'react-i18next';
 
 import { Button } from '@app/components/Button';
 import { createNode } from '@app/features/node/api';
+import {
+  DEFAULT_SATELLITE_PORT,
+  portForEncryption,
+  type SatelliteEncryption,
+} from '@app/features/node/satelliteConnection';
 import { createPhysicalStorage, createStoragePool } from '@app/features/storagePool';
 import type { CreatePhysicalStorageRequestBody } from '@app/features/storagePool/types';
 import { createResourceGroup, updateResourceGroup } from '@app/features/resourceGroup';
@@ -29,8 +34,17 @@ type NodeRow = {
   name: string;
   ip: string;
   port: number;
+  encryption: SatelliteEncryption;
   type: NodeType;
 };
+
+const newNodeRow = (encryption: SatelliteEncryption = 'PLAIN'): NodeRow => ({
+  name: '',
+  ip: '',
+  port: DEFAULT_SATELLITE_PORT[encryption],
+  encryption,
+  type: 'Satellite',
+});
 
 type ProviderKind = 'LVM' | 'LVM_THIN' | 'ZFS' | 'ZFS_THIN' | 'FILE' | 'FILE_THIN';
 
@@ -101,8 +115,22 @@ const WizardSession: React.FC<SetupClusterWizardProps & { afterClose: () => void
   onCompleted,
   afterClose,
 }) => {
-  const { t } = useTranslation(['clusterSetup', 'common']);
+  const { t } = useTranslation(['clusterSetup', 'common', 'node_detail']);
   const [nodeForm] = Form.useForm<{ nodes: NodeRow[] }>();
+
+  // A row's port follows its connection type unless another port was typed.
+  const onNodeValuesChange = (changed: { nodes?: (Partial<NodeRow> | undefined)[] }) => {
+    changed.nodes?.forEach((row, idx) => {
+      const to = row?.encryption;
+      if (to) {
+        const from: SatelliteEncryption = to === 'SSL' ? 'PLAIN' : 'SSL';
+        nodeForm.setFieldValue(
+          ['nodes', idx, 'port'],
+          portForEncryption(nodeForm.getFieldValue(['nodes', idx, 'port']), from, to),
+        );
+      }
+    });
+  };
   // A single storage-pool config that is applied identically to every planned
   // node (same name / provider / device). Expanded to one row per node only
   // when collected.
@@ -213,7 +241,7 @@ const WizardSession: React.FC<SetupClusterWizardProps & { afterClose: () => void
               name: 'default',
               address: row.ip.trim(),
               satellite_port: row.port,
-              satellite_encryption_type: 'PLAIN',
+              satellite_encryption_type: row.encryption,
               is_active: true,
             },
           ],
@@ -387,7 +415,7 @@ const WizardSession: React.FC<SetupClusterWizardProps & { afterClose: () => void
       />
 
       {step === 0 && (
-        <Form form={nodeForm} initialValues={{ nodes: [{ name: '', ip: '', port: 3366, type: 'Satellite' }] }}>
+        <Form form={nodeForm} initialValues={{ nodes: [newNodeRow()] }} onValuesChange={onNodeValuesChange}>
           <Form.List name="nodes">
             {(fields, { add, remove }) => (
               <>
@@ -420,6 +448,22 @@ const WizardSession: React.FC<SetupClusterWizardProps & { afterClose: () => void
                           className="mb-0"
                         >
                           <Input placeholder="10.0.0.1" aria-label={`${t('clusterSetup:node_ip')} ${idx + 1}`} />
+                        </Form.Item>
+                      ),
+                    },
+                    {
+                      title: t('node_detail:encryption_type'),
+                      key: 'encryption',
+                      width: 110,
+                      render: (_, _row, idx) => (
+                        <Form.Item name={[idx, 'encryption']} className="mb-0">
+                          <Select
+                            aria-label={`${t('node_detail:encryption_type')} ${idx + 1}`}
+                            options={[
+                              { label: t('node_detail:plain'), value: 'PLAIN' },
+                              { label: t('node_detail:ssl'), value: 'SSL' },
+                            ]}
+                          />
                         </Form.Item>
                       ),
                     },
@@ -463,7 +507,10 @@ const WizardSession: React.FC<SetupClusterWizardProps & { afterClose: () => void
                   block
                   icon={<PlusOutlined />}
                   className="mt-3"
-                  onClick={() => add({ name: '', ip: '', port: 3366, type: 'Satellite' })}
+                  // A cluster's nodes connect alike: a new row starts as the last one.
+                  onClick={() =>
+                    add(newNodeRow(nodeForm.getFieldValue(['nodes', fields.length - 1, 'encryption']) ?? 'PLAIN'))
+                  }
                 >
                   {t('clusterSetup:add_node_row')}
                 </Button>
@@ -530,7 +577,8 @@ const WizardSession: React.FC<SetupClusterWizardProps & { afterClose: () => void
             <div className="mt-1.5 mb-3">
               {nodePlan.map((n) => (
                 <Tag key={n.name} tone="info" className="mb-1">
-                  {n.name} ({n.ip}:{n.port})
+                  {n.name} ({n.ip}:{n.port}
+                  {n.encryption === 'SSL' ? `, ${t('node_detail:ssl')}` : ''})
                 </Tag>
               ))}
             </div>

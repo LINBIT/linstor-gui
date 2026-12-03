@@ -78,7 +78,7 @@ describe('CreateNodeForm', () => {
     expect(field('^Name$')).toBeEnabled();
     expect(field('^Port$')).toHaveValue(3366);
     expect(screen.getByTitle('Satellite')).toBeInTheDocument();
-    expect(getNodes).not.toHaveBeenCalled();
+    expect(screen.getByRole('radio', { name: 'Plain' })).toBeChecked();
   });
 
   it('creates a node with a single active PLAIN interface', async () => {
@@ -170,10 +170,113 @@ describe('CreateNodeForm', () => {
     expect(screen.queryByRole('button', { name: 'Submit' })).toBeNull();
   });
 
-  it('opens a new node form at once, without waiting on anything', () => {
+  it('opens a new node form at once, while the cluster nodes still load', () => {
+    vi.mocked(getNodes).mockReturnValue(new Promise(() => undefined) as never);
     renderForm();
     expect(screen.getByRole('button', { name: 'Submit' })).toBeInTheDocument();
-    expect(getNodes).not.toHaveBeenCalled();
+    expect(getNodes).toHaveBeenCalledWith(undefined);
+  });
+
+  describe('connection type', () => {
+    const sslNode = (name: string) => ({
+      name,
+      type: 'SATELLITE',
+      net_interfaces: [
+        {
+          name: 'default',
+          address: '10.0.0.2',
+          satellite_port: 3367,
+          satellite_encryption_type: 'SSL',
+          is_active: true,
+        },
+      ],
+    });
+
+    it('creates an SSL connection on 3367 in a cluster whose nodes use SSL', async () => {
+      vi.mocked(getNodes).mockResolvedValue({ data: [sslNode('gui01'), sslNode('gui02')] } as never);
+      renderForm();
+      await waitFor(() => expect(screen.getByRole('radio', { name: 'SSL' })).toBeChecked());
+      expect(field('^Port$')).toHaveValue(3367);
+
+      fillCreateForm();
+      submit();
+
+      await waitFor(() => expect(createNode).toHaveBeenCalled());
+      expect(vi.mocked(createNode).mock.calls[0][0].net_interfaces).toEqual([
+        {
+          name: 'default',
+          address: '10.0.0.4',
+          satellite_port: 3367,
+          satellite_encryption_type: 'SSL',
+          is_active: true,
+        },
+      ]);
+    });
+
+    it('stays PLAIN when most nodes use PLAIN', async () => {
+      vi.mocked(getNodes).mockResolvedValue({
+        data: [
+          sslNode('gui01'),
+          {
+            ...existingNode,
+            net_interfaces: [{ ...existingNode.net_interfaces[0], satellite_encryption_type: 'PLAIN' }],
+          },
+          {
+            ...existingNode,
+            name: 'gui03',
+            net_interfaces: [{ ...existingNode.net_interfaces[0], satellite_encryption_type: 'PLAIN' }],
+          },
+        ],
+      } as never);
+      renderForm();
+      await waitFor(() => expect(getNodes).toHaveBeenCalled());
+
+      expect(screen.getByRole('radio', { name: 'Plain' })).toBeChecked();
+      expect(field('^Port$')).toHaveValue(3366);
+    });
+
+    it('moves the port with the connection type, but keeps a port that was typed', async () => {
+      renderForm();
+      fireEvent.click(screen.getByRole('radio', { name: 'SSL' }));
+      expect(field('^Port$')).toHaveValue(3367);
+      fireEvent.click(screen.getByRole('radio', { name: 'Plain' }));
+      expect(field('^Port$')).toHaveValue(3366);
+
+      fireEvent.change(field('^Port$'), { target: { value: '4000' } });
+      fireEvent.click(screen.getByRole('radio', { name: 'SSL' }));
+      expect(field('^Port$')).toHaveValue(4000);
+    });
+
+    it('keeps what the user picked when the cluster nodes arrive later', async () => {
+      let answer: (v: unknown) => void = () => undefined;
+      vi.mocked(getNodes).mockReturnValue(new Promise((resolve) => (answer = resolve)) as never);
+      renderForm();
+      fireEvent.click(screen.getByRole('radio', { name: 'Plain' }));
+      fireEvent.click(screen.getByRole('radio', { name: 'SSL' }));
+      fireEvent.click(screen.getByRole('radio', { name: 'Plain' }));
+
+      answer({ data: [sslNode('gui01')] });
+      await waitFor(() => expect(getNodes).toHaveBeenCalled());
+      await new Promise((r) => setTimeout(r, 0));
+      expect(screen.getByRole('radio', { name: 'Plain' })).toBeChecked();
+    });
+
+    it("edits the connection type of the node's active interface", async () => {
+      hoisted.params.node = 'gui01';
+      vi.mocked(getNodes).mockResolvedValue({ data: [sslNode('gui01')] } as never);
+      renderForm(true);
+      await waitFor(() => expect(screen.getByRole('radio', { name: 'SSL' })).toBeChecked());
+      expect(field('^Port$')).toHaveValue(3367);
+
+      fireEvent.click(screen.getByRole('radio', { name: 'Plain' }));
+      submit();
+
+      await waitFor(() => expect(updateNetwork).toHaveBeenCalled());
+      expect(vi.mocked(updateNetwork).mock.calls[0][0].body).toMatchObject({
+        satellite_encryption_type: 'PLAIN',
+        satellite_port: 3366,
+      });
+    });
   });
 
   it('loads the node under edit and locks its name', async () => {
@@ -207,6 +310,7 @@ describe('CreateNodeForm', () => {
           name: 'default',
           address: '10.0.0.9',
           satellite_port: 3366,
+          satellite_encryption_type: 'PLAIN',
           is_active: true,
         },
       }),

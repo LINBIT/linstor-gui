@@ -13,6 +13,7 @@
 
 ### Fixed
 
+- Create Node and the cluster setup wizard always creating a PLAIN satellite connection, leaving new nodes of an SSL cluster OFFLINE; both now offer PLAIN or SSL, defaulting to what the cluster's nodes use
 - Weekly dependency update not opened because Renovate's npm 12 refused to update the lock file
 - DRBD Reactor list showing a configuration as Stopped after saving it, until the page was reloaded
 - Changing pages no longer reloads and rewrites the GUI settings in the key-value store
