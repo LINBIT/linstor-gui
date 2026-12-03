@@ -16,6 +16,7 @@
 
 ### Fixed
 
+- Create network interface starting on PLAIN 3366 on an SSL cluster and keeping port 3366 when SSL is chosen; it now follows the cluster's nodes, the port follows the type and cannot be left empty, and only interfaces with a satellite port can be set active
 - Opening the controller over HTTPS after enabling token auth going to port 3371 even when the controller serves HTTPS on another port
 - Dashboard chart not marking the hovered node's bars and name: hovering redrew the chart and dropped the marks
 - Create Node and the cluster setup wizard always creating a PLAIN satellite connection, leaving new nodes of an SSL cluster OFFLINE; both now offer PLAIN or SSL, defaulting to what the cluster's nodes use

@@ -14,6 +14,25 @@ vi.mock('../../api', () => ({
   deleteNetWorkInterface: vi.fn(),
   getNetWorkInterfaceByNode: vi.fn(),
 }));
+const cluster = vi.hoisted(() => ({ encryption: 'PLAIN' as 'PLAIN' | 'SSL' }));
+vi.mock('@app/features/node/api', () => ({
+  getNodes: vi.fn(() =>
+    Promise.resolve({
+      data: ['n1', 'n2'].map((name) => ({
+        name,
+        net_interfaces: [
+          {
+            name: 'default',
+            address: '10.0.0.1',
+            satellite_port: cluster.encryption === 'SSL' ? 3367 : 3366,
+            satellite_encryption_type: cluster.encryption,
+            is_active: true,
+          },
+        ],
+      })),
+    }),
+  ),
+}));
 vi.mock('@app/features/requests', () => ({
   fullySuccess: (res?: { ret_code: number }[]) => !!res && res.every((r) => r.ret_code > 0),
 }));
@@ -49,6 +68,7 @@ const expectModalClosed = () =>
 describe('network interface CreateForm', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    cluster.encryption = 'PLAIN';
     vi.mocked(createNetWorkInterface).mockResolvedValue({ data: [{ ret_code: 1 }] } as never);
   });
 
@@ -120,5 +140,51 @@ describe('network interface CreateForm', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     await expectModalClosed();
     expect(createNetWorkInterface).not.toHaveBeenCalled();
+  });
+
+  describe('connection type', () => {
+    const port = () => screen.getByPlaceholderText('Please input TCP port');
+
+    it('starts on SSL and 3367 in a cluster whose nodes use SSL, every time it opens', async () => {
+      cluster.encryption = 'SSL';
+      renderForm();
+      await open();
+      await waitFor(() => expect(screen.getByRole('radio', { name: 'SSL' })).toBeChecked());
+      expect(port()).toHaveValue(3367);
+
+      // Closing resets the form; opening again starts from the cluster's type.
+      fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+      await expectModalClosed();
+      await open();
+      await waitFor(() => expect(screen.getByRole('radio', { name: 'SSL' })).toBeChecked());
+      expect(port()).toHaveValue(3367);
+    });
+
+    it('moves the port with the type, but keeps a port that was typed', async () => {
+      renderForm();
+      await open();
+      await waitFor(() => expect(screen.getByRole('radio', { name: 'Plain' })).toBeChecked());
+
+      fireEvent.click(screen.getByRole('radio', { name: 'SSL' }));
+      expect(port()).toHaveValue(3367);
+      fireEvent.click(screen.getByRole('radio', { name: 'Plain' }));
+      expect(port()).toHaveValue(3366);
+
+      type('Please input TCP port', '4000');
+      fireEvent.click(screen.getByRole('radio', { name: 'SSL' }));
+      expect(port()).toHaveValue(4000);
+    });
+
+    it('refuses an empty port', async () => {
+      renderForm();
+      await open();
+      type('Please input alias', 'eth1');
+      type('Please input IP address', '10.0.0.5');
+      type('Please input TCP port', '');
+      confirm();
+
+      expect(await screen.findByText('Please input TCP port')).toBeInTheDocument();
+      expect(createNetWorkInterface).not.toHaveBeenCalled();
+    });
   });
 });

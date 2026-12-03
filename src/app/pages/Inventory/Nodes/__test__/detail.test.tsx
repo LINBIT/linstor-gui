@@ -84,7 +84,7 @@ const node = {
   connection_status: 'ONLINE',
   flags: ['EVACUATE'],
   net_interfaces: [
-    { name: 'backup', address: '10.0.1.1', satellite_port: 3367, is_active: false },
+    { name: 'backup', address: '10.0.1.1', satellite_port: 3367, satellite_encryption_type: 'SSL', is_active: false },
     { name: 'default', address: '10.0.0.1', satellite_port: 3366, satellite_encryption_type: 'PLAIN', is_active: true },
   ],
   resource_layers: ['DRBD', 'STORAGE'],
@@ -94,8 +94,22 @@ const node = {
 };
 
 const interfaces = [
-  { name: 'default', address: '10.0.0.1', satellite_port: 3366, is_active: true, uuid: 'u1' },
-  { name: 'backup', address: '10.0.1.1', satellite_port: 3367, is_active: false, uuid: 'u2' },
+  {
+    name: 'default',
+    address: '10.0.0.1',
+    satellite_port: 3366,
+    satellite_encryption_type: 'PLAIN',
+    is_active: true,
+    uuid: 'u1',
+  },
+  {
+    name: 'backup',
+    address: '10.0.1.1',
+    satellite_port: 3367,
+    satellite_encryption_type: 'SSL',
+    is_active: false,
+    uuid: 'u2',
+  },
 ];
 
 const storagePools = [

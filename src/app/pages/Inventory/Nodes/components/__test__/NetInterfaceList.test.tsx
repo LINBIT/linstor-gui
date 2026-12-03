@@ -17,8 +17,22 @@ vi.mock('../NetInterfaceDetail', () => ({
 }));
 
 const interfaces = [
-  { name: 'default', address: '10.0.0.1', satellite_port: 3366, is_active: true, uuid: 'u1' },
-  { name: 'backup', address: '10.0.1.1', satellite_port: 3367, is_active: false, uuid: 'u2' },
+  {
+    name: 'default',
+    address: '10.0.0.1',
+    satellite_port: 3366,
+    satellite_encryption_type: 'PLAIN',
+    is_active: true,
+    uuid: 'u1',
+  },
+  {
+    name: 'backup',
+    address: '10.0.1.1',
+    satellite_port: 3367,
+    satellite_encryption_type: 'SSL',
+    is_active: false,
+    uuid: 'u2',
+  },
 ] as NetWorkInterface[];
 
 const renderList = (list: NetWorkInterface[] = interfaces) => {
@@ -57,6 +71,21 @@ describe('NetInterfaceList', () => {
 
     const other = itemByText(container, 'backup');
     expect(within(other).queryByText('Active')).toBeNull();
+    // The connection type goes with the port.
+    expect(within(active).getByText('PLAIN')).toBeInTheDocument();
+    expect(within(other).getByText('SSL')).toBeInTheDocument();
+  });
+
+  it('does not offer to activate an interface the controller cannot connect through', () => {
+    // A data-only interface: no satellite port, no connection type.
+    const { container } = renderList([
+      ...interfaces,
+      { name: 'data', address: '10.0.2.1', is_active: false, uuid: 'u3' } as NetWorkInterface,
+    ]);
+
+    const data = itemByText(container, 'data');
+    expect(within(data).getByRole('button', { name: 'Set as active' })).toBeDisabled();
+    expect(within(itemByText(container, 'backup')).getByRole('button', { name: 'Set as active' })).toBeEnabled();
   });
 
   it('refuses to delete or re-activate the active interface', () => {

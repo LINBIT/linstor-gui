@@ -62,7 +62,12 @@ const NetInterfaceList: React.FC<Props> = ({
                 handleSetActiveNetWorkInterface({ ...item });
               }}
             >
-              <Button key="active" disabled={item.is_active} type="primary">
+              {/* The controller only connects through an interface with a satellite port and type. */}
+              <Button
+                key="active"
+                disabled={item.is_active || !item.satellite_port || !item.satellite_encryption_type}
+                type="primary"
+              >
                 {t('common:activate')}
               </Button>
             </Popconfirm>,
@@ -77,6 +82,9 @@ const NetInterfaceList: React.FC<Props> = ({
               <span>
                 <span className="text-(--text-secondary)">{t('node_detail:tcp_port')}</span>{' '}
                 <span className="tabular-nums">{item.satellite_port}</span>
+                {item.satellite_encryption_type && (
+                  <span className="ml-2 text-(--text-secondary)">{item.satellite_encryption_type}</span>
+                )}
               </span>
             )}
           </div>
