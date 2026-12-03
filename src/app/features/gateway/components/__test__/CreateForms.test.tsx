@@ -63,9 +63,29 @@ const fillTarget = () => {
   type('10G', '1');
 };
 
+// After a successful create each form leaves for its list 300 ms later. Those
+// timers are held back in every test and only run when a test releases them:
+// left running, one would fire inside a later test (and under load a waitFor
+// can outlast 300 ms anyway).
+let held: (() => void)[] = [];
+const holdLeaveTimers = () => {
+  held = [];
+  const realSetTimeout = globalThis.setTimeout;
+  vi.spyOn(globalThis, 'setTimeout').mockImplementation(((fn: () => void, ms?: number, ...rest: unknown[]) => {
+    if (ms === 300) {
+      held.push(fn);
+      return 0;
+    }
+    return realSetTimeout(fn, ms, ...rest);
+  }) as typeof setTimeout);
+};
+/** Lets the held timers run: the form goes back to its list. */
+const leaveForm = () => act(() => held.splice(0).forEach((fn) => fn()));
+
 describe('Gateway create forms', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    holdLeaveTimers();
     gateway.ganesha = true;
     api.getNFSList.mockResolvedValue({ data: [] });
   });
@@ -95,7 +115,9 @@ describe('Gateway create forms', () => {
         gross_size: false,
       });
       await waitFor(() => expect(notify).toHaveBeenCalledWith('Create iSCSI Export successfully', { type: 'success' }));
-      await waitFor(() => expect(navigate).toHaveBeenCalledWith('/gateway/iscsi'));
+      expect(navigate).not.toHaveBeenCalled();
+      leaveForm();
+      expect(navigate).toHaveBeenCalledWith('/gateway/iscsi');
     });
 
     it("shows linstor-gateway's reason and stays on the form when the create fails", async () => {
@@ -153,7 +175,9 @@ describe('Gateway create forms', () => {
       await waitFor(() =>
         expect(notify).toHaveBeenCalledWith('Create NVMe-oF Export successfully', { type: 'success' }),
       );
-      await waitFor(() => expect(navigate).toHaveBeenCalledWith('/gateway/nvme-of'));
+      expect(navigate).not.toHaveBeenCalled();
+      leaveForm();
+      expect(navigate).toHaveBeenCalledWith('/gateway/nvme-of');
     });
 
     it("shows linstor-gateway's reason, or a generic one, when the create fails", async () => {
@@ -203,7 +227,9 @@ describe('Gateway create forms', () => {
         gross_size: false,
       });
       await waitFor(() => expect(notify).toHaveBeenCalledWith('Create NFS Export successfully', { type: 'success' }));
-      await waitFor(() => expect(navigate).toHaveBeenCalledWith('/gateway/NFS'));
+      expect(navigate).not.toHaveBeenCalled();
+      leaveForm();
+      expect(navigate).toHaveBeenCalledWith('/gateway/NFS');
     });
 
     it('allows every network when none is given', async () => {
@@ -277,27 +303,15 @@ describe('Gateway create forms', () => {
   });
 
   it('waits 300 ms after the success message before leaving the form', async () => {
-    // The 300 ms timer is held back rather than raced: under load a waitFor can
-    // take longer than 300 ms, and a running timer would already have fired.
-    const held: (() => void)[] = [];
-    const realSetTimeout = globalThis.setTimeout;
-    vi.spyOn(globalThis, 'setTimeout').mockImplementation(((fn: () => void, ms?: number, ...rest: unknown[]) => {
-      if (ms === 300) {
-        held.push(fn);
-        return 0;
-      }
-      return realSetTimeout(fn, ms, ...rest);
-    }) as typeof setTimeout);
     api.createNVMEExport.mockResolvedValue({ data: {} });
     renderForm(<CreateNVMEOfForm />);
     fillTarget();
     submit();
 
     await waitFor(() => expect(notify).toHaveBeenCalledWith('Create NVMe-oF Export successfully', { type: 'success' }));
-    expect(held).toHaveLength(1);
-    // Only this form's target counts: an earlier test's timer may still fire now.
-    expect(navigate).not.toHaveBeenCalledWith('/gateway/nvme-of');
-    act(() => held[0]());
+    expect(vi.mocked(globalThis.setTimeout)).toHaveBeenCalledWith(expect.any(Function), 300);
+    expect(navigate).not.toHaveBeenCalled();
+    leaveForm();
     expect(navigate).toHaveBeenCalledWith('/gateway/nvme-of');
   });
 });
