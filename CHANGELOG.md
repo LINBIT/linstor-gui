@@ -14,6 +14,7 @@
 
 ### Fixed
 
+- Opening the controller over HTTPS after enabling token auth going to port 3371 even when the controller serves HTTPS on another port
 - Dashboard chart not marking the hovered node's bars and name: hovering redrew the chart and dropped the marks
 - Create Node and the cluster setup wizard always creating a PLAIN satellite connection, leaving new nodes of an SSL cluster OFFLINE; both now offer PLAIN or SSL, defaulting to what the cluster's nodes use
 - Weekly dependency update not opened because Renovate's npm 12 refused to update the lock file

@@ -21,6 +21,19 @@ const { Title } = Typography;
 
 const TOKEN_AUTH_PROPERTY = 'Auth/TokenAuthenticationEnabled';
 
+// linstor.toml's default [https] port, used until the controller says otherwise.
+const DEFAULT_HTTPS_PORT = 3371;
+
+/** The port the controller serves (or will serve) HTTPS on, from its config; null if unknown. */
+const readHttpsPort = async (): Promise<number | null> => {
+  try {
+    const config = await unwrap(get('/v1/controller/config'));
+    return config?.https?.port ?? null;
+  } catch {
+    return null;
+  }
+};
+
 type ApiCallRcEntry = {
   message?: string;
   obj_refs?: {
@@ -43,6 +56,8 @@ const ControllerAuth: React.FC = () => {
   // null while we don't yet know — keeps the Initialize button visible so the
   // page works even if the property request fails or hasn't returned yet.
   const [tokenAuthEnabled, setTokenAuthEnabled] = useState<boolean | null>(null);
+  // The [https] port is configurable; 3371 is only its default.
+  const [httpsPort, setHttpsPort] = useState<number | null>(null);
 
   const { t } = useTranslation(['common', 'settings']);
 
@@ -63,6 +78,9 @@ const ControllerAuth: React.FC = () => {
     };
 
     void checkTokenAuthState();
+    void readHttpsPort().then((port) => {
+      if (!cancelled && port) setHttpsPort(port);
+    });
 
     return () => {
       cancelled = true;
@@ -87,17 +105,20 @@ const ControllerAuth: React.FC = () => {
     );
   };
 
-  const getHttpsControllerUrl = () => {
+  const getHttpsControllerUrl = (port: number | null = httpsPort) => {
     const linstorHost = window.localStorage.getItem('LINSTOR_HOST');
     const host = linstorHost ? new URL(linstorHost, window.location.origin).hostname : window.location.hostname;
 
-    return `https://${host}:3371/ui/#/`;
+    return `https://${host}:${port ?? DEFAULT_HTTPS_PORT}/ui/#/`;
   };
 
   const handleInitializeTokenAuth = async () => {
     setInitializingTokenAuth(true);
 
     try {
+      // Read before initializing: the controller restarts its REST server
+      // right after, when a request may not get through.
+      const port = httpsPort ?? (await readHttpsPort());
       const reply = (await unwrap(
         post('/v1/controller/auth/initialize-token-auth', {
           body: { only_satellites: false, description: 'linstor-gui', no_https: false },
@@ -110,7 +131,7 @@ const ControllerAuth: React.FC = () => {
       if (!token) {
         setControllerAuthRequired(true);
         setTokenAuthEnabled(true);
-        setInitializedTokenAuth({ url: getHttpsControllerUrl(), alreadyEnabled });
+        setInitializedTokenAuth({ url: getHttpsControllerUrl(port), alreadyEnabled });
         message.warning(
           alreadyEnabled
             ? t('settings:controller_auth_already_enabled')
@@ -122,7 +143,7 @@ const ControllerAuth: React.FC = () => {
       setControllerAuthRequired(true);
       setControllerAuthToken(token);
       setTokenAuthEnabled(true);
-      setInitializedTokenAuth({ token, url: getHttpsControllerUrl(), alreadyEnabled: false });
+      setInitializedTokenAuth({ token, url: getHttpsControllerUrl(port), alreadyEnabled: false });
       message.success(t('settings:controller_auth_initialized'));
     } catch (error) {
       message.error((error as Error)?.message || t('settings:controller_auth_initialize_failed'));
@@ -160,7 +181,7 @@ const ControllerAuth: React.FC = () => {
       return;
     }
 
-    // Enabling token auth also switches the endpoint to HTTPS (port 3371), a
+    // Enabling token auth also switches the endpoint to HTTPS (its own port), a
     // DIFFERENT origin from the current HTTP page. localStorage is origin-scoped,
     // so the freshly-issued token stored here is invisible over there. Hand it
     // off through the URL hash fragment (never sent to the server, kept out of

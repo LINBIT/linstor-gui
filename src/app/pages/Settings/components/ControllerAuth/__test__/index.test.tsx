@@ -43,8 +43,13 @@ vi.mock('antd', async () => {
 describe('Settings ControllerAuth tab', () => {
   beforeEach(() => {
     window.localStorage.clear();
-    window.localStorage.setItem('LINSTOR_HOST', 'http://192.168.123.200:3370');
+    window.localStorage.setItem('LINSTOR_HOST', 'http://192.168.1.200:3370');
     mockGet.mockReset();
+    // Replies queued with mockResolvedValueOnce go to the properties probe,
+    // which is asked first; the controller config answers with its default port.
+    mockGet.mockImplementation((path: string) =>
+      Promise.resolve({ data: path === '/v1/controller/config' ? { https: { enabled: false, port: 3371 } } : {} }),
+    );
     mockPost.mockReset();
     successMessage.mockReset();
     errorMessage.mockReset();
@@ -63,7 +68,7 @@ describe('Settings ControllerAuth tab', () => {
     expect(screen.queryByText('settings:controller_auth_description')).not.toBeInTheDocument();
     expect(screen.getByText('settings:controller_auth_https_switch_title')).toBeInTheDocument();
     expect(screen.getByText('settings:controller_auth_storage_title')).toBeInTheDocument();
-    expect(screen.getByText(/https:\/\/192.168.123.200:3371/)).toBeInTheDocument();
+    expect(screen.getByText(/https:\/\/192.168.1.200:3371/)).toBeInTheDocument();
     expect(screen.queryByText('settings:controller_auth_save')).not.toBeInTheDocument();
     expect(screen.queryByText('settings:controller_auth_clear')).not.toBeInTheDocument();
   });
@@ -92,7 +97,7 @@ describe('Settings ControllerAuth tab', () => {
     expect(screen.getByRole('textbox')).toHaveValue('init-token');
     // After initialization the pre-init HTTPS banner is hidden, so the URL only
     // appears once (in the modal) instead of being duplicated.
-    expect(screen.getAllByText(/https:\/\/192.168.123.200:3371/)).toHaveLength(1);
+    expect(screen.getAllByText(/https:\/\/192.168.1.200:3371/)).toHaveLength(1);
   });
 
   it('hides the initialize button when token auth is already enabled on mount', async () => {
@@ -292,7 +297,7 @@ describe('Settings ControllerAuth tab', () => {
     fireEvent.click(screen.getByRole('button', { name: 'settings:controller_auth_open_https' }));
 
     // localStorage is origin-scoped, so the token travels in the query string.
-    expect(assign).toHaveBeenCalledWith('https://192.168.123.200:3371/ui/#/?ctoken=init-token');
+    expect(assign).toHaveBeenCalledWith('https://192.168.1.200:3371/ui/#/?ctoken=init-token');
   });
 
   it('stays on the HTTP page when asked to', async () => {
@@ -308,6 +313,70 @@ describe('Settings ControllerAuth tab', () => {
     // A closed antd modal stays in the DOM, hidden.
     await waitFor(() => {
       expect((document.querySelector('.ant-modal-wrap') as HTMLElement).style.display).toBe('none');
+    });
+  });
+
+  describe('the HTTPS port the controller is configured with', () => {
+    const configuredPort = (port: number) =>
+      mockGet.mockImplementation((path: string) =>
+        Promise.resolve({ data: path === '/v1/controller/config' ? { https: { enabled: false, port } } : {} }),
+      );
+
+    it('is the one the warning names before initializing', async () => {
+      configuredPort(8443);
+      render(<ControllerAuth />);
+
+      expect(await screen.findByText(/https:\/\/192.168.1.200:8443\/ui/)).toBeInTheDocument();
+      expect(screen.queryByText(/:3371/)).toBeNull();
+    });
+
+    it('is the one the fresh token is handed to', async () => {
+      const assign = vi.fn();
+      vi.spyOn(window, 'location', 'get').mockReturnValue({ ...window.location, assign } as unknown as Location);
+      configuredPort(8443);
+      mockPost.mockResolvedValueOnce({ data: [{ obj_refs: { token: 'init-token' } }] });
+
+      render(<ControllerAuth />);
+      await screen.findByText(/:8443\/ui/);
+      fireEvent.click(screen.getByRole('button', { name: 'settings:controller_auth_initialize' }));
+      await waitFor(() => expect(successMessage).toHaveBeenCalled());
+      fireEvent.click(screen.getByRole('button', { name: 'settings:controller_auth_open_https' }));
+
+      expect(assign).toHaveBeenCalledWith('https://192.168.1.200:8443/ui/#/?ctoken=init-token');
+    });
+
+    it('is asked for before initializing when it was not known yet', async () => {
+      let answerConfig: (v: unknown) => void = () => undefined;
+      mockGet.mockImplementation((path: string) =>
+        path === '/v1/controller/config'
+          ? new Promise((resolve) => (answerConfig = resolve))
+          : Promise.resolve({ data: {} }),
+      );
+      mockPost.mockResolvedValueOnce({ data: [{ obj_refs: { token: 'init-token' } }] });
+      render(<ControllerAuth />);
+      await waitFor(() => expect(mockGet).toHaveBeenCalledWith('/v1/controller/config'));
+
+      // Initialize while the first answer is still out: it asks again, then initializes.
+      mockGet.mockImplementation((path: string) =>
+        Promise.resolve({ data: path === '/v1/controller/config' ? { https: { port: 9443 } } : {} }),
+      );
+      fireEvent.click(screen.getByRole('button', { name: 'settings:controller_auth_initialize' }));
+      await waitFor(() => expect(successMessage).toHaveBeenCalled());
+
+      expect(screen.getAllByText(/https:\/\/192.168.1.200:9443\/ui/)).toHaveLength(1);
+      answerConfig({ data: {} });
+    });
+
+    it('falls back to 3371 when the controller config cannot be read', async () => {
+      mockGet.mockImplementation((path: string) =>
+        path === '/v1/controller/config' ? Promise.reject(new Error('403')) : Promise.resolve({ data: {} }),
+      );
+      mockPost.mockResolvedValueOnce({ data: [{ obj_refs: { token: 'init-token' } }] });
+      render(<ControllerAuth />);
+      fireEvent.click(screen.getByRole('button', { name: 'settings:controller_auth_initialize' }));
+      await waitFor(() => expect(successMessage).toHaveBeenCalled());
+
+      expect(screen.getAllByText(/https:\/\/192.168.1.200:3371\/ui/)).toHaveLength(1);
     });
   });
 });
