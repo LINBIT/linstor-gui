@@ -388,7 +388,7 @@ const AuthTokens = () => {
           </Form.Item>
 
           <Form.Item label={t('authToken:ip_filter')} name="ip_filter" extra={t('authToken:ip_filter_help')}>
-            <Input placeholder="192.168.123.10" />
+            <Input placeholder="192.168.1.10" />
           </Form.Item>
 
           <Form.Item label={t('authToken:expires')} name="expires_at" extra={t('authToken:expires_help')}>

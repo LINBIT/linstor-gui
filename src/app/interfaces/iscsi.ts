@@ -25,7 +25,7 @@ const _item = {
       },
     },
   ],
-  service_ips: ['192.168.123.191/24'],
+  service_ips: ['192.168.1.191/24'],
   status: {
     state: 'OK',
     service: 'Started',

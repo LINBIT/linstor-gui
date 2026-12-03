@@ -90,7 +90,7 @@ export const VSANNodeList = () => {
       );
     }
 
-    // const url = new URL('wss://192.168.123.217' + '/api/frontend/v1/system/update-with-reboot/' + nodeName);
+    // const url = new URL('wss://192.168.1.217' + '/api/frontend/v1/system/update-with-reboot/' + nodeName);
     url.port = '';
     const updatedUrl = url.toString();
     const socket = new WebSocket(updatedUrl);

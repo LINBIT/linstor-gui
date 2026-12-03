@@ -115,7 +115,7 @@ describe('AuthTokens page', () => {
             created_at: '2026-04-14T07:35:44Z',
             is_active: true,
             is_user_token: false,
-            ip_filter: '192.168.123.117',
+            ip_filter: '192.168.1.117',
             expires_at: null,
           },
         ],

@@ -112,12 +112,10 @@ describe('Settings gateway tab', () => {
     await screen.findByRole('textbox');
     fireEvent.click(switchByLabel(container, 'custom-host'));
 
-    fireEvent.change(hostInput(), { target: { value: 'http://192.168.123.200:8337/' } });
+    fireEvent.change(hostInput(), { target: { value: 'http://192.168.1.200:8337/' } });
     fireEvent.click(screen.getByRole('button', { name: 'Test Connection' }));
 
-    await waitFor(() =>
-      expect(settings.current!.getGatewayStatus).toHaveBeenCalledWith('http://192.168.123.200:8337/'),
-    );
+    await waitFor(() => expect(settings.current!.getGatewayStatus).toHaveBeenCalledWith('http://192.168.1.200:8337/'));
   });
 
   it('saves the enabled gateway with the default host', async () => {
@@ -146,12 +144,12 @@ describe('Settings gateway tab', () => {
     await screen.findByRole('textbox');
     fireEvent.click(switchByLabel(container, 'custom-host'));
 
-    fireEvent.change(hostInput(), { target: { value: 'http://192.168.123.200:8337' } });
+    fireEvent.change(hostInput(), { target: { value: 'http://192.168.1.200:8337' } });
     save();
 
     await waitFor(() =>
       expect(settings.current!.setGatewayMode).toHaveBeenCalledWith(
-        expect.objectContaining({ host: 'http://192.168.123.200:8337/', customHost: true }),
+        expect.objectContaining({ host: 'http://192.168.1.200:8337/', customHost: true }),
       ),
     );
   });
@@ -165,7 +163,7 @@ describe('Settings gateway tab', () => {
     // The host field unlocks once the form has seen the switch.
     await waitFor(() => expect(hostInput()).toBeEnabled());
 
-    fireEvent.change(hostInput(), { target: { value: 'http://192.168.123.201:8337/' } });
+    fireEvent.change(hostInput(), { target: { value: 'http://192.168.1.201:8337/' } });
     save();
 
     expect(

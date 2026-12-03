@@ -102,7 +102,7 @@ const Dashboard: React.FC = () => {
   // Extract UID from dashboard URL
   const extractDashboardUid = (url: string): string | null => {
     try {
-      // Match format: http://192.168.123.117:3000/d/rYdddlPWk/node-exporter-full?...
+      // Match format: http://192.168.1.117:3000/d/rYdddlPWk/node-exporter-full?...
       const match = url.match(/\/d\/([^/?]+)/);
       return match ? match[1] : null;
     } catch (e) {
@@ -114,7 +114,7 @@ const Dashboard: React.FC = () => {
   // Extract UID from DRBD dashboard URL
   const extractDrbdDashboardUid = (url: string): string | null => {
     try {
-      // Match format: http://192.168.123.117:3000/d/f_tZtVlMz/drbd?...
+      // Match format: http://192.168.1.117:3000/d/f_tZtVlMz/drbd?...
       logger.debug('Extracting DRBD UID from URL:', url);
       const match = url.match(/\/d\/([^/?]+)/);
       logger.debug('DRBD UID match result:', match);
@@ -284,7 +284,7 @@ const Dashboard: React.FC = () => {
                 extra={t('settings:dashboard_url_help')}
               >
                 <Input
-                  placeholder="http://192.168.123.117:3000/d/rYdddlPWk/node-exporter-full?orgId=1&refresh=1m"
+                  placeholder="http://192.168.1.117:3000/d/rYdddlPWk/node-exporter-full?orgId=1&refresh=1m"
                   size="large"
                 />
               </Form.Item>
@@ -384,10 +384,7 @@ const Dashboard: React.FC = () => {
                     // Same as above: `help` would hide the "required" message.
                     extra={t('settings:drbd_url_help')}
                   >
-                    <Input
-                      placeholder="http://192.168.123.117:3000/d/f_tZtVlMz/drbd?orgId=1&refresh=30s"
-                      size="large"
-                    />
+                    <Input placeholder="http://192.168.1.117:3000/d/f_tZtVlMz/drbd?orgId=1&refresh=30s" size="large" />
                   </Form.Item>
 
                   <div className="mt-[1em]">

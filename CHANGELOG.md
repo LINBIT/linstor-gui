@@ -4,6 +4,7 @@
 
 ### Changed
 
+- Neutral example addresses in the Grafana URL and auth token IP filter fields
 - Tests for the Gateway create forms, the Grafana stats page and the Dashboard chart's hover in a real browser
 - Unit tests that could never fail replaced with tests of the real code
 - Dashboard chart loads together with its data; the setup wizard, the faulty resources table and the controller token prompt load only when shown

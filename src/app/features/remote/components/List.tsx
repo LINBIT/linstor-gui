@@ -146,7 +146,7 @@ export const List = () => {
   // const s3_remotes = data?.data?.s3_remotes?.map((e) => ({
   //   name: e.remote_name,
   //   type: 'S3',
-  //   // eu-central.http://192.168.123.123:9000/linstor
+  //   // eu-central.http://192.168.1.123:9000/linstor
   //   info: `${e.region}.${e.endpoint}/${e.bucket}`,
   // }));
 

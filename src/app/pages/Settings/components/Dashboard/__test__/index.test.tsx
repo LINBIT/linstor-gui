@@ -29,8 +29,8 @@ vi.mock('antd', async (importOriginal) => {
   return { ...actual, message: { ...actual.message, error: hoisted.errorMessage } };
 });
 
-const DASHBOARD_URL = 'http://192.168.123.117:3000/d/rYdddlPWk/node-exporter-full?orgId=1&refresh=1m';
-const DRBD_URL = 'http://192.168.123.117:3000/d/f_tZtVlMz/drbd?orgId=1&refresh=30s';
+const DASHBOARD_URL = 'http://192.168.1.117:3000/d/rYdddlPWk/node-exporter-full?orgId=1&refresh=1m';
+const DRBD_URL = 'http://192.168.1.117:3000/d/f_tZtVlMz/drbd?orgId=1&refresh=30s';
 
 const DEFAULT_PANELS = { cpu: 77, memory: 78, network: 74, disk: 152, diskIops: 229, ioUsage: 9 };
 
@@ -90,7 +90,7 @@ describe('Settings Grafana tab', () => {
     const { container } = renderSettings(<Dashboard />);
     await enableGrafana(container);
 
-    fireEvent.change(urlInput('node-exporter-full'), { target: { value: 'http://192.168.123.117:3000/' } });
+    fireEvent.change(urlInput('node-exporter-full'), { target: { value: 'http://192.168.1.117:3000/' } });
     save();
 
     await waitFor(() =>
@@ -168,7 +168,7 @@ describe('Settings Grafana tab', () => {
 
     fireEvent.click(switchByLabel(container, 'drbd-dashboard-mode'));
     fireEvent.change(await screen.findByPlaceholderText(/drbd\?orgId/), {
-      target: { value: 'http://192.168.123.117:3000/' },
+      target: { value: 'http://192.168.1.117:3000/' },
     });
     save();
 
