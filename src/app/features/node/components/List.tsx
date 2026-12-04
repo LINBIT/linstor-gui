@@ -76,6 +76,8 @@ export const List = () => {
   } = useQuery({
     queryKey: ['getNodes', query],
     queryFn: () => getNodes(query),
+    refetchInterval: 10000,
+    refetchIntervalInBackground: false,
   });
 
   const { data: stats, isPending: statsLoading } = useQuery({

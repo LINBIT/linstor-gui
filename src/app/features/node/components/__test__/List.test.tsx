@@ -5,7 +5,7 @@
 // Author: Liang Li <liang.li@linbit.com>
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
+import { act, render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
@@ -161,6 +161,23 @@ describe('node List', () => {
     vi.mocked(updateNode).mockResolvedValue({ data: [] } as never);
     vi.mocked(getExternalFilesWithContent).mockResolvedValue({ data: [] } as never);
     vi.mocked(getResources).mockResolvedValue({ data: [] } as never);
+  });
+
+  it('updates connection status while the node list stays open', async () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+    try {
+      const { container } = renderList();
+      await screen.findByText('OFFLINE');
+      vi.mocked(getNodes).mockResolvedValue({
+        data: [nodes[0], { ...nodes[1], connection_status: 'ONLINE' }],
+      } as never);
+
+      await act(async () => vi.advanceTimersByTimeAsync(10000));
+
+      await waitFor(() => expect(within(rowOf(container, nodes[1].name)).getByText('ONLINE')).toBeInTheDocument());
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('marks the node where the controller database is Primary as running the controller', async () => {
