@@ -705,6 +705,7 @@ const ru = {
     search_label: 'Поиск свойств',
     search_placeholder: 'Поиск по имени или описанию',
     no_match: 'Нет подходящих свойств',
+    no_properties: 'Нет свойств',
     group_aux: 'Пользовательские (Aux/)',
     group_other: 'Прочие',
     controller_detail: 'Детали контроллера',

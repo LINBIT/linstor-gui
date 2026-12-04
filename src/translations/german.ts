@@ -716,6 +716,7 @@ const de = {
     search_label: 'Eigenschaften durchsuchen',
     search_placeholder: 'Nach Name oder Beschreibung suchen',
     no_match: 'Keine passende Eigenschaft',
+    no_properties: 'Keine Eigenschaften',
     group_aux: 'Eigene (Aux/)',
     group_other: 'Sonstige',
     controller_detail: 'Controller-Details',

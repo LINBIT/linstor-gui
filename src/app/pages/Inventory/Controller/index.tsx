@@ -63,12 +63,17 @@ export const Controller = () => {
   const infos = useMemo(() => (propertiesInfo?.data ?? {}) as Record<string, PropertyInfo>, [propertiesInfo]);
 
   // What is set, plus the settings shown with their defaults when they are not.
+  const propertyNames = useMemo(
+    () =>
+      Array.from(new Set([...Object.keys(values), ...SHOWN_WHEN_UNSET.filter((k) => infos[k])])).sort((a, b) =>
+        a.localeCompare(b),
+      ),
+    [values, infos],
+  );
+
   const groups = useMemo(() => {
-    const names = Array.from(new Set([...Object.keys(values), ...SHOWN_WHEN_UNSET.filter((k) => infos[k])])).sort(
-      (a, b) => a.localeCompare(b),
-    );
     const byGroup = new Map<GroupId, string[]>();
-    for (const name of names) {
+    for (const name of propertyNames) {
       if (matches(search, name, infos[name])) {
         const id = groupOf(name);
         byGroup.set(id, [...(byGroup.get(id) ?? []), name]);
@@ -77,7 +82,7 @@ export const Controller = () => {
     return Array.from(byGroup.keys())
       .sort(compareGroups)
       .map((id) => ({ id, names: byGroup.get(id)! }));
-  }, [values, infos, search]);
+  }, [propertyNames, infos, search]);
 
   const save = async (name: string, value: string) => {
     const res = await mutation.mutateAsync({ override_props: { [name]: value } }).catch(() => undefined);
@@ -111,14 +116,16 @@ export const Controller = () => {
           {!loading && <span className="font-normal text-(--text-secondary)">{Object.keys(values).length}</span>}
         </h2>
         <div className="flex flex-wrap items-center gap-3">
-          <Input
-            allowClear
-            className="w-[300px] max-w-full"
-            aria-label={t('controller:search_label')}
-            placeholder={t('controller:search_placeholder')}
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
+          {propertyNames.length > 0 && (
+            <Input
+              allowClear
+              className="w-[300px] max-w-full"
+              aria-label={t('controller:search_label')}
+              placeholder={t('controller:search_placeholder')}
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+          )}
           <PropertyForm initialVal={properties?.data} type="controller" handleSubmit={(data) => mutation.mutate(data)}>
             <Button type="secondary">+ {t('common:add_property')}</Button>
           </PropertyForm>
@@ -134,7 +141,12 @@ export const Controller = () => {
           ))}
         </div>
       ) : groups.length === 0 ? (
-        <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={t('controller:no_match')} />
+        <div className="rounded-lg border border-(--border-subtle)">
+          <Empty
+            image={Empty.PRESENTED_IMAGE_SIMPLE}
+            description={search.trim() ? t('controller:no_match') : t('controller:no_properties')}
+          />
+        </div>
       ) : (
         <Collapse
           activeKey={activeKey}

@@ -712,6 +712,7 @@ const fr = {
     search_label: 'Rechercher des propriétés',
     search_placeholder: 'Rechercher par nom ou description',
     no_match: 'Aucune propriété ne correspond',
+    no_properties: 'Aucune propriété',
     group_aux: 'Personnalisées (Aux/)',
     group_other: 'Autres',
     controller_detail: 'Détail du contrôleur',

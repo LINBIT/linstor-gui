@@ -856,6 +856,7 @@ const en = {
     search_label: 'Search properties',
     search_placeholder: 'Search by name or description',
     no_match: 'No property matches',
+    no_properties: 'No properties',
     group_aux: 'Custom (Aux/)',
     group_other: 'Other',
     controller_detail: 'Controller Detail',

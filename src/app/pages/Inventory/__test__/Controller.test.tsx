@@ -250,6 +250,22 @@ describe('Controller page', () => {
     await waitFor(() => expect(updateController).toHaveBeenCalledWith({ delete_props: ['Aux/owner'] }));
   });
 
+  it('says there are no properties when the controller has none', async () => {
+    vi.mocked(getControllerProperties).mockResolvedValue({ data: {} } as never);
+    vi.mocked(getControllerPropertiesInfo).mockResolvedValue({ data: {} } as never);
+    const { container } = renderPage(
+      <NavContext.Provider value={nav}>
+        <Controller />
+      </NavContext.Provider>,
+    );
+
+    expect(await screen.findByText('No properties')).toBeInTheDocument();
+    expect(screen.queryByText('No property matches')).toBeNull();
+    expect(screen.queryByRole('textbox', { name: 'Search properties' })).toBeNull();
+    expect(screen.getByRole('button', { name: '+ Add Property' })).toBeInTheDocument();
+    expect(container.querySelector('.rounded-lg.border .ant-empty')).not.toBeNull();
+  });
+
   it('finds properties by name or description, opening the groups they are in', async () => {
     await renderController();
     const search = screen.getByRole('textbox', { name: 'Search properties' });

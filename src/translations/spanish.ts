@@ -709,6 +709,7 @@ const es = {
     search_label: 'Buscar propiedades',
     search_placeholder: 'Buscar por nombre o descripción',
     no_match: 'Ninguna propiedad coincide',
+    no_properties: 'No hay propiedades',
     group_aux: 'Personalizadas (Aux/)',
     group_other: 'Otras',
     controller_detail: 'Detalle del controlador',

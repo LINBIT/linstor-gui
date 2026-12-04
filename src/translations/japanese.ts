@@ -705,6 +705,7 @@ const ja = {
     search_label: 'プロパティを検索',
     search_placeholder: '名前または説明で検索',
     no_match: '一致するプロパティはありません',
+    no_properties: 'プロパティはありません',
     group_aux: 'カスタム（Aux/）',
     group_other: 'その他',
     controller_detail: 'コントローラー詳細',

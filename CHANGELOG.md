@@ -16,6 +16,7 @@
 
 ### Fixed
 
+- Controller page saying nothing matches, and leaving the rest of the page empty, when the controller has no properties
 - Create network interface starting on PLAIN 3366 on an SSL cluster and keeping port 3366 when SSL is chosen; it now follows the cluster's nodes, the port follows the type and cannot be left empty, and only interfaces with a satellite port can be set active
 - Opening the controller over HTTPS after enabling token auth going to port 3371 even when the controller serves HTTPS on another port
 - Dashboard chart not marking the hovered node's bars and name: hovering redrew the chart and dropped the marks

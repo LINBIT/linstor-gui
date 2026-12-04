@@ -705,6 +705,7 @@ const tr = {
     search_label: 'Özelliklerde ara',
     search_placeholder: 'Ada veya açıklamaya göre ara',
     no_match: 'Eşleşen özellik yok',
+    no_properties: 'Özellik yok',
     group_aux: 'Özel (Aux/)',
     group_other: 'Diğer',
     controller_detail: 'Denetleyici Detayı',
