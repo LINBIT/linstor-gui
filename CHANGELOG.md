@@ -4,6 +4,7 @@
 
 ### Changed
 
+- Renovate skips `package.json` `overrides` so npm 11 `EOVERRIDE` errors no longer block grouped dependency updates
 - Gateway create form tests no longer fail now and then on a navigation timer left over from an earlier test
 - Neutral example addresses in the Grafana URL and auth token IP filter fields
 - Tests for the Gateway create forms, the Grafana stats page and the Dashboard chart's hover in a real browser

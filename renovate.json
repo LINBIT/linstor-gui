@@ -47,11 +47,11 @@
       "allowedVersions": "<12"
     },
     {
-      "description": "The js-yaml override keeps openapi-typescript's YAML parser on 4.x, which it needs",
-      "matchDepNames": [
-        "js-yaml"
+      "description": "npm 11 rejects direct lock file updates for packages in overrides (EOVERRIDE), blocking the whole grouped MR",
+      "matchDepTypes": [
+        "overrides"
       ],
-      "allowedVersions": "<5"
+      "enabled": false
     },
     {
       "description": "TypeScript stays below 7 until typescript-eslint supports it (typescript-eslint/typescript-eslint#10940)",
