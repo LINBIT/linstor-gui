@@ -81,6 +81,42 @@ test('a node whose name is taken is refused, and the form keeps what was typed',
   await expect(page.getByLabel('Name', { exact: true })).toHaveValue('node01');
 });
 
+test('a node is evacuated from the list and restored from its detail page', async ({ page }) => {
+  await page.goto('#/inventory/nodes');
+  await rowWith(page, 'node02').getByRole('img', { name: 'more' }).click();
+  await page.getByRole('menuitem', { name: 'Evacuate' }).click();
+
+  const evacuateDialog = page.getByRole('dialog', { name: 'Evacuate node node02' });
+  await expect(evacuateDialog).toBeVisible();
+  await pick(page, 'Target nodes', 'node03');
+  await page.keyboard.press('Escape');
+
+  const evacuateRequest = page.waitForRequest(
+    (r) => r.method() === 'PUT' && /\/v1\/nodes\/node02\/evacuate$/.test(r.url()),
+  );
+  await evacuateDialog.getByRole('button', { name: 'Evacuate' }).click();
+  expect((await evacuateRequest).postDataJSON()).toEqual({ target: ['node03'] });
+  await expect(toast(page, "Node 'node02' started to evacuate.")).toBeVisible();
+  await expect(rowWith(page, 'node02')).toContainText('EVACUATE');
+
+  await page.goto('#/inventory/nodes/node02');
+  await expect(page.getByText('EVACUATE', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Restore' }).click();
+
+  const restoreDialog = page.getByRole('dialog', { name: 'Restore node node02' });
+  await expect(restoreDialog).toBeVisible();
+  await restoreDialog.getByLabel('Delete resources on this node').check();
+
+  const restoreRequest = page.waitForRequest(
+    (r) => r.method() === 'PUT' && /\/v1\/nodes\/node02\/restore$/.test(r.url()),
+  );
+  await restoreDialog.getByRole('button', { name: 'Restore' }).click();
+  expect((await restoreRequest).postDataJSON()).toEqual({ delete_resources: true, delete_snapshots: false });
+  await expect(toast(page, "Node 'node02' restored.")).toBeVisible();
+  await expect(page.getByText('EVACUATE', { exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Evacuate' })).toBeVisible();
+});
+
 test('a storage pool is created on a new device, listed and deleted', async ({ page }) => {
   await page.goto('#/inventory/storage-pools');
   await page.goto('#/inventory/storage-pools/create');

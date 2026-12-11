@@ -12,7 +12,17 @@ import type { TabsProps } from '@app/components/ui';
 import { useMutation, useQuery } from '@tanstack/react-query';
 
 import PageBasic from '@app/components/PageBasic';
-import { NodeResources, NodeSummary, StoragePoolCapacity, useActiveController, useNodes } from '@app/features/node';
+import { Button } from '@app/components/Button';
+import {
+  EvacuateNodeModal,
+  NodeResources,
+  NodeSummary,
+  RestoreNodeModal,
+  StoragePoolCapacity,
+  isNodeRestorable,
+  useActiveController,
+  useNodes,
+} from '@app/features/node';
 import { getControllerVersion } from '@app/features/node/api';
 import { compareVersions } from '@app/utils/version';
 import {
@@ -33,7 +43,7 @@ import GrafanaCharts from '@app/components/GrafanaCharts';
 import NetInterfaceList from './components/NetInterfaceList';
 
 const NodeDetail: React.FC = () => {
-  const { t } = useTranslation(['node_detail', 'common']);
+  const { t } = useTranslation(['node_detail', 'node', 'common']);
   const activeController = useActiveController();
   const { node } = useParams() as { node: string };
   const [searchParams, setSearchParams] = useSearchParams();
@@ -42,8 +52,14 @@ const NodeDetail: React.FC = () => {
   // pool lands on the same tab. It is read once: AppLayout strips the query
   // string whenever the page changes, right after this page has rendered.
   const [requestedTab, setRequestedTab] = useState(() => searchParams.get('tab'));
+  const [evacuateOpen, setEvacuateOpen] = useState(false);
+  const [restoreOpen, setRestoreOpen] = useState(false);
 
-  const { data: nodeInfo, isPending: nodePending } = useNodes({
+  const {
+    data: nodeInfo,
+    isPending: nodePending,
+    refetch: refetchNode,
+  } = useNodes({
     nodes: [node],
   });
 
@@ -192,12 +208,39 @@ const NodeDetail: React.FC = () => {
           loading={nodePending}
           showPlatform={!!platformAvailable}
           activeController={!!nodeData?.name && nodeData.name === activeController}
+          actions={
+            nodeData?.name ? (
+              isNodeRestorable(nodeData) ? (
+                <Button type="primary" onClick={() => setRestoreOpen(true)}>
+                  {t('node:restore')}
+                </Button>
+              ) : (
+                <Button type="secondary" onClick={() => setEvacuateOpen(true)}>
+                  {t('node:evacuate')}
+                </Button>
+              )
+            ) : undefined
+          }
         />
 
         <Card size="small">
           <Tabs activeKey={activeTab} onChange={onTabChange} items={tabs} />
         </Card>
       </Space>
+
+      <EvacuateNodeModal
+        open={evacuateOpen}
+        node={nodeData?.name}
+        onClose={() => setEvacuateOpen(false)}
+        onSuccess={() => refetchNode()}
+      />
+
+      <RestoreNodeModal
+        open={restoreOpen}
+        node={nodeData?.name}
+        onClose={() => setRestoreOpen(false)}
+        onSuccess={() => refetchNode()}
+      />
     </PageBasic>
   );
 };

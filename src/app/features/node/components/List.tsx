@@ -30,6 +30,8 @@ import { useUIMode } from '@app/features/settings/useSettings';
 import { compareVersions } from '@app/utils/version';
 import { Popconfirm } from '@app/components/Popconfirm';
 import { ActiveControllerTag } from './ActiveControllerTag';
+import { EvacuateNodeModal, RestoreNodeModal } from './NodeMaintenanceModals';
+import { isNodeRestorable } from '../maintenance';
 import { useDeleteAction, deletingRowClass } from '@app/hooks/useDeleteAction';
 import { labelRowCheckbox } from '@app/utils/rowSelection';
 import { useInvalidateResourcesView } from '@app/features/resource/hooks/useResourcesView';
@@ -41,6 +43,8 @@ export const List = () => {
   const propertyFormRef = useRef<PropertyFormRef>(null);
   const [initialProps, setInitialProps] = useState<Record<string, unknown>>();
   const [current, setCurrent] = useState<NodeDataType>();
+  const [evacuateTarget, setEvacuateTarget] = useState<string>();
+  const [restoreTarget, setRestoreTarget] = useState<string>();
 
   const navigate = useNavigate();
   const location = useLocation();
@@ -274,11 +278,17 @@ export const List = () => {
       render: (_, item) => {
         const connected = item.connection_status === 'CONNECTED' || item.connection_status === 'ONLINE';
         return (
-          <>
-            <SupportStatus supported={connected} />
-
-            <span className="ml-1">{item.connection_status}</span>
-          </>
+          <span className="inline-flex flex-wrap items-center justify-center gap-1.5">
+            <span className="inline-flex items-center">
+              <SupportStatus supported={connected} />
+              <span className="ml-1">{item.connection_status}</span>
+            </span>
+            {item.flags?.map((flag) => (
+              <Tag key={flag} tone="warning">
+                {flag}
+              </Tag>
+            ))}
+          </span>
         );
       },
     },
@@ -325,6 +335,17 @@ export const List = () => {
                     propertyFormRef.current?.openModal();
                   },
                 },
+                isNodeRestorable(record)
+                  ? {
+                      key: 'restore',
+                      label: t('node:restore'),
+                      onClick: () => setRestoreTarget(record.name),
+                    }
+                  : {
+                      key: 'evacuate',
+                      label: t('node:evacuate'),
+                      onClick: () => setEvacuateTarget(record.name),
+                    },
                 {
                   key: 'delete',
                   danger: true,
@@ -465,6 +486,20 @@ export const List = () => {
         initialVal={initialProps}
         type="node"
         handleSubmit={(data) => updateMutation.mutate(data)}
+      />
+
+      <EvacuateNodeModal
+        open={!!evacuateTarget}
+        node={evacuateTarget}
+        onClose={() => setEvacuateTarget(undefined)}
+        onSuccess={() => refetch()}
+      />
+
+      <RestoreNodeModal
+        open={!!restoreTarget}
+        node={restoreTarget}
+        onClose={() => setRestoreTarget(undefined)}
+        onSuccess={() => refetch()}
       />
     </>
   );

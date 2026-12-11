@@ -400,6 +400,20 @@ const fr = {
     name_required: 'Le nom du nœud est requis',
     ip_tooltip: 'Doit être une adresse IP valide, par ex. 192.168.1.1, 10.10.1.1',
     port_tooltip: 'Doit être un port valide',
+    evacuate: 'Évacuer',
+    evacuate_node: 'Évacuer le nœud {{name}}',
+    evacuate_description:
+      'Déplace les ressources DRBD de {{name}} vers d’autres nœuds disponibles, les supprime une fois la synchronisation terminée et marque le nœud comme EVACUATE afin qu’aucune nouvelle ressource n’y soit placée.',
+    evacuate_target: 'Nœuds cibles',
+    evacuate_target_placeholder: 'Optionnel : limiter l’évacuation à certains nœuds',
+    evacuate_do_not_target: 'Nœuds exclus',
+    evacuate_do_not_target_placeholder: 'Optionnel : nœuds vers lesquels ne pas évacuer',
+    restore: 'Restaurer',
+    restore_node: 'Restaurer le nœud {{name}}',
+    restore_description:
+      'Efface l’état EVACUATE ou EVICTED de {{name}} afin qu’il puisse à nouveau héberger des ressources.',
+    restore_delete_resources: 'Supprimer les ressources sur ce nœud',
+    restore_delete_snapshots: 'Supprimer les instantanés sur ce nœud',
   },
   node_detail: {
     title: 'Détail du nœud',

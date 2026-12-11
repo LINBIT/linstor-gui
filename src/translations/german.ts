@@ -403,6 +403,20 @@ const de = {
     name_required: 'Knotenname ist erforderlich',
     ip_tooltip: 'Muss eine gültige IP-Adresse sein, z. B. 192.168.1.1, 10.10.1.1',
     port_tooltip: 'Muss ein gültiger Port sein',
+    evacuate: 'Evakuieren',
+    evacuate_node: 'Knoten {{name}} evakuieren',
+    evacuate_description:
+      'Verschiebt DRBD-Ressourcen von {{name}} auf andere verfügbare Knoten, entfernt sie nach abgeschlossener Synchronisierung und markiert den Knoten als EVACUATE, sodass keine neuen Ressourcen darauf platziert werden.',
+    evacuate_target: 'Zielknoten',
+    evacuate_target_placeholder: 'Optional: Evakuierung auf bestimmte Knoten beschränken',
+    evacuate_do_not_target: 'Ausgeschlossene Knoten',
+    evacuate_do_not_target_placeholder: 'Optional: Knoten, auf die nicht evakuiert werden soll',
+    restore: 'Wiederherstellen',
+    restore_node: 'Knoten {{name}} wiederherstellen',
+    restore_description:
+      'Entfernt den Zustand EVACUATE oder EVICTED von {{name}}, sodass der Knoten wieder Ressourcen aufnehmen kann.',
+    restore_delete_resources: 'Ressourcen auf diesem Knoten löschen',
+    restore_delete_snapshots: 'Snapshots auf diesem Knoten löschen',
   },
   node_detail: {
     title: 'Knotendetails',

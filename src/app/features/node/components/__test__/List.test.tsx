@@ -15,6 +15,8 @@ import {
   getNodeCount,
   deleteNode,
   lostNode,
+  evacuateNode,
+  restoreNode,
   updateNode,
   getControllerVersion,
   getExternalFilesWithContent,
@@ -45,6 +47,8 @@ vi.mock('../../api', async (importOriginal) => ({
   getNodeCount: vi.fn(),
   deleteNode: vi.fn(),
   lostNode: vi.fn(),
+  evacuateNode: vi.fn(),
+  restoreNode: vi.fn(),
   updateNode: vi.fn(),
   getControllerVersion: vi.fn(),
   getExternalFilesWithContent: vi.fn(),
@@ -531,5 +535,52 @@ describe('node List', () => {
     await waitFor(() => expect(getNodes).toHaveBeenCalled());
     expect(rows(container)).toHaveLength(0);
     expect(container.querySelector('.ant-empty')).not.toBeNull();
+  });
+
+  it('evacuates a normal node from its row menu and refreshes the list', async () => {
+    vi.mocked(evacuateNode).mockResolvedValue({ data: [{ ret_code: 1, message: 'OK' }] } as never);
+    const { container, invalidate } = renderList();
+    await waitFor(() => expect(rows(container)).toHaveLength(2));
+
+    const menu = await openRowMenu(container, 'gui01');
+    expect(within(menu).queryByText('Restore')).toBeNull();
+    fireEvent.click(within(menu).getByText('Evacuate'));
+
+    expect(await screen.findByText('Evacuate node gui01')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Evacuate' }));
+
+    await waitFor(() => expect(evacuateNode).toHaveBeenCalledWith({ node: 'gui01', body: {} }));
+    await waitFor(() => expect(invalidatedResourcesView(invalidate)).toBe(true));
+  });
+
+  it('shows node flags in the status column and offers Restore for evacuated or evicted nodes', async () => {
+    vi.mocked(getNodes).mockResolvedValue({
+      data: [
+        { ...nodes[0], flags: ['EVACUATE'] },
+        { ...nodes[1], flags: ['EVICTED'] },
+      ],
+    } as never);
+    vi.mocked(restoreNode).mockResolvedValue({ data: [{ ret_code: 1, message: 'OK' }] } as never);
+
+    const { container, invalidate } = renderList();
+    await waitFor(() => expect(rows(container)).toHaveLength(2));
+
+    expect(within(rowOf(container, 'gui01')).getByText('EVACUATE')).toBeInTheDocument();
+    expect(within(rowOf(container, 'gui02')).getByText('EVICTED')).toBeInTheDocument();
+
+    const menu = await openRowMenu(container, 'gui01');
+    expect(within(menu).queryByText('Evacuate')).toBeNull();
+    fireEvent.click(within(menu).getByText('Restore'));
+
+    expect(await screen.findByText('Restore node gui01')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Restore' }));
+
+    await waitFor(() =>
+      expect(restoreNode).toHaveBeenCalledWith({
+        node: 'gui01',
+        body: { delete_resources: false, delete_snapshots: false },
+      }),
+    );
+    await waitFor(() => expect(invalidatedResourcesView(invalidate)).toBe(true));
   });
 });

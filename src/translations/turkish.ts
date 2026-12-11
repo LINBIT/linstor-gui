@@ -398,6 +398,20 @@ const tr = {
     name_required: 'Düğüm adı gereklidir',
     ip_tooltip: 'Geçerli bir IP adresi olmalıdır, örn. 192.168.1.1, 10.10.1.1',
     port_tooltip: 'Geçerli bir port olmalıdır',
+    evacuate: 'Tahliye Et',
+    evacuate_node: '{{name}} düğümünü tahliye et',
+    evacuate_description:
+      '{{name}} üzerindeki DRBD kaynaklarını diğer uygun düğümlere taşır, eşitleme tamamlanınca kaldırır ve yeni kaynak yerleştirilmemesi için düğümü EVACUATE olarak işaretler.',
+    evacuate_target: 'Hedef düğümler',
+    evacuate_target_placeholder: 'İsteğe bağlı: tahliyeyi belirli düğümlerle sınırla',
+    evacuate_do_not_target: 'Hariç tutulan düğümler',
+    evacuate_do_not_target_placeholder: 'İsteğe bağlı: tahliye edilmeyecek düğümler',
+    restore: 'Geri Yükle',
+    restore_node: '{{name}} düğümünü geri yükle',
+    restore_description:
+      '{{name}} üzerindeki EVACUATE veya EVICTED durumunu kaldırır, böylece düğüm yeniden kaynak barındırabilir.',
+    restore_delete_resources: 'Bu düğümdeki kaynakları sil',
+    restore_delete_snapshots: 'Bu düğümdeki anlık görüntüleri sil',
   },
   node_detail: {
     title: 'Düğüm Detayı',

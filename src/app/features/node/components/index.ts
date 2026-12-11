@@ -13,3 +13,5 @@ export { NodeSummary } from './NodeSummary';
 export { NodeResources } from './NodeResources';
 
 export { StoragePoolCapacity } from './StoragePoolCapacity';
+
+export { EvacuateNodeModal, RestoreNodeModal } from './NodeMaintenanceModals';

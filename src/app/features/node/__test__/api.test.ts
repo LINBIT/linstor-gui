@@ -71,6 +71,30 @@ describe('node API', () => {
     expect(del).toHaveBeenNthCalledWith(2, '/v1/nodes/{node}/lost', { params: { path: { node: 'gui02' } } });
   });
 
+  it('evacuates and restores a node with optional request bodies', () => {
+    api.evacuateNode({ node: 'gui01', body: { target: ['gui02'], do_not_target: ['gui03'] } });
+    api.evacuateNode({ node: 'gui02' });
+    api.restoreNode({ node: 'gui01', body: { delete_resources: true, delete_snapshots: false } });
+    api.restoreNode({ node: 'gui02' });
+
+    expect(put).toHaveBeenNthCalledWith(1, '/v1/nodes/{node}/evacuate', {
+      params: { path: { node: 'gui01' } },
+      body: { target: ['gui02'], do_not_target: ['gui03'] },
+    });
+    expect(put).toHaveBeenNthCalledWith(2, '/v1/nodes/{node}/evacuate', {
+      params: { path: { node: 'gui02' } },
+      body: {},
+    });
+    expect(put).toHaveBeenNthCalledWith(3, '/v1/nodes/{node}/restore', {
+      params: { path: { node: 'gui01' } },
+      body: { delete_resources: true, delete_snapshots: false },
+    });
+    expect(put).toHaveBeenNthCalledWith(4, '/v1/nodes/{node}/restore', {
+      params: { path: { node: 'gui02' } },
+      body: {},
+    });
+  });
+
   it('lists the interfaces of one node', () => {
     api.getNetworksByNode('gui01');
 

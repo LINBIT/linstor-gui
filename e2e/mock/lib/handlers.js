@@ -63,6 +63,18 @@ export const buildHandlers = ({
     nodeStoragePoolList: ({ params }) => storagePools().filter((p) => p.node_name === params.node),
     SatelliteConfig: () => satelliteConfig(),
     nodeConnectionsList: () => [],
+    nodeEvacuate: ({ params, res }) => {
+      const node = nodes().find((n) => n.name === params.node);
+      if (!node) return notFound(res, `Node '${params.node}' not found.`);
+      node.flags = Array.from(new Set([...(node.flags ?? []), 'EVACUATE']));
+      return [{ ret_code: 1, message: `Node '${params.node}' started to evacuate.` }];
+    },
+    'PUT /v1/nodes/{node}/restore': ({ params, res }) => {
+      const node = nodes().find((n) => n.name === params.node);
+      if (!node) return notFound(res, `Node '${params.node}' not found.`);
+      node.flags = (node.flags ?? []).filter((f) => f !== 'EVACUATE' && f !== 'EVICTED');
+      return [{ ret_code: 1, message: `Node '${params.node}' restored.` }];
+    },
 
     // ---- storage pool definitions ----
     storagePoolDfnList: () => {

@@ -23,6 +23,8 @@ interface NodeSummaryProps {
   activeController?: boolean;
   /** The node has not arrived yet: a skeleton stands in for the name and fields. */
   loading?: boolean;
+  /** Maintenance or lifecycle actions shown on the header row. */
+  actions?: React.ReactNode;
 }
 
 /**
@@ -70,7 +72,7 @@ const Capabilities: React.FC<{ label: string; supported?: string[]; unsupported?
 };
 
 /** The node at a glance: name and state first, then where it runs and what it can do. */
-export const NodeSummary: React.FC<NodeSummaryProps> = ({ node, showPlatform, activeController, loading }) => {
+export const NodeSummary: React.FC<NodeSummaryProps> = ({ node, showPlatform, activeController, loading, actions }) => {
   const { t } = useTranslation(['node_detail', 'common']);
 
   if (loading && !node) {
@@ -125,20 +127,23 @@ export const NodeSummary: React.FC<NodeSummaryProps> = ({ node, showPlatform, ac
 
   return (
     <Card size="small">
-      <div className="mb-3 flex flex-wrap items-center gap-3">
-        <h2 className="m-0 text-xl font-semibold">{node?.name}</h2>
-        {activeController && <ActiveControllerTag />}
-        {node?.connection_status && (
-          <span className="inline-flex items-center gap-1.5">
-            <SupportStatus supported={online} />
-            <span>{node.connection_status.charAt(0) + node.connection_status.slice(1).toLowerCase()}</span>
-          </span>
-        )}
-        {node?.flags?.map((flag) => (
-          <Tag key={flag} tone="warning">
-            {flag}
-          </Tag>
-        ))}
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <h2 className="m-0 text-xl font-semibold">{node?.name}</h2>
+          {activeController && <ActiveControllerTag />}
+          {node?.connection_status && (
+            <span className="inline-flex items-center gap-1.5">
+              <SupportStatus supported={online} />
+              <span>{node.connection_status.charAt(0) + node.connection_status.slice(1).toLowerCase()}</span>
+            </span>
+          )}
+          {node?.flags?.map((flag) => (
+            <Tag key={flag} tone="warning">
+              {flag}
+            </Tag>
+          ))}
+        </div>
+        {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
       </div>
 
       <Descriptions size="small" column={{ xs: 1, sm: 2, lg: 4 }} items={items} />

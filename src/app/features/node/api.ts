@@ -11,6 +11,8 @@ import {
   NodeCreateRequestBody,
   UpdateNetInterfaceRequestBody,
   UpdateNodeRequestBody,
+  EvacuateNodeRequestBody,
+  RestoreNodeRequestBody,
   UpdateControllerBody,
 } from './types';
 
@@ -106,6 +108,28 @@ const lostNode = (node: string) => {
   });
 };
 
+const evacuateNode = ({ node, body = {} }: { node: string; body?: EvacuateNodeRequestBody }) => {
+  return put('/v1/nodes/{node}/evacuate', {
+    params: {
+      path: {
+        node,
+      },
+    },
+    body,
+  });
+};
+
+const restoreNode = ({ node, body = {} }: { node: string; body?: RestoreNodeRequestBody }) => {
+  return put('/v1/nodes/{node}/restore', {
+    params: {
+      path: {
+        node,
+      },
+    },
+    body,
+  });
+};
+
 const getNetworksByNode = (node: string) => {
   return get('/v1/nodes/{node}/net-interfaces', {
     params: {
@@ -148,6 +172,8 @@ export {
   getControllerConfig,
   getSpaceReport,
   lostNode,
+  evacuateNode,
+  restoreNode,
   updateController,
   updateControllerLogLevel,
   getControllerProperties,

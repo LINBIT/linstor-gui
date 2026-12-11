@@ -10,7 +10,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import type { NavigateFunction } from 'react-router-dom';
 
 import NodeDetail from '../detail';
-import { getNodes, getControllerVersion } from '@app/features/node/api';
+import { evacuateNode, getNodes, getControllerVersion, restoreNode } from '@app/features/node/api';
 import { getNetWorkInterfaceByNode, deleteNetWorkInterface, updateNetWorkInterface } from '@app/features/ip';
 import { getStoragePool } from '@app/features/storagePool/api';
 import { getResources } from '@app/features/resource/api';
@@ -26,6 +26,8 @@ vi.mock('@app/features/node/api', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@app/features/node/api')>()),
   getNodes: vi.fn(),
   getControllerVersion: vi.fn(),
+  evacuateNode: vi.fn(),
+  restoreNode: vi.fn(),
 }));
 
 vi.mock('@app/features/ip', async (importOriginal) => ({
@@ -487,5 +489,44 @@ describe('NodeDetail', () => {
     expect(screen.getByRole('heading', { name: 'Node Detail' })).toBeInTheDocument();
     openTab('Network interfaces');
     expect(screen.getByTestId('create-interface')).toHaveAttribute('data-node', '');
+  });
+
+  it('offers Restore on an evacuated node and refreshes node and resources on success', async () => {
+    vi.mocked(restoreNode).mockResolvedValue(ok as never);
+    await renderDetail();
+
+    const nodesBefore = vi.mocked(getNodes).mock.calls.length;
+    const resourcesBefore = vi.mocked(getResources).mock.calls.length;
+
+    expect(screen.queryByRole('button', { name: 'Evacuate' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Restore' }));
+
+    expect(await screen.findByText('Restore node gui01')).toBeInTheDocument();
+    const restoreButtons = screen.getAllByRole('button', { name: 'Restore' });
+    fireEvent.click(restoreButtons[restoreButtons.length - 1]);
+
+    await waitFor(() =>
+      expect(restoreNode).toHaveBeenCalledWith({
+        node: 'gui01',
+        body: { delete_resources: false, delete_snapshots: false },
+      }),
+    );
+    await waitFor(() => expect(getNodes).toHaveBeenCalledTimes(nodesBefore + 1));
+    await waitFor(() => expect(getResources).toHaveBeenCalledTimes(resourcesBefore + 1));
+  });
+
+  it('offers Evacuate on an active node and submits the evacuation', async () => {
+    vi.mocked(getNodes).mockResolvedValue({ data: [{ ...node, flags: [] }] } as never);
+    vi.mocked(evacuateNode).mockResolvedValue(ok as never);
+    await renderDetail();
+
+    expect(screen.queryByRole('button', { name: 'Restore' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Evacuate' }));
+
+    expect(await screen.findByText('Evacuate node gui01')).toBeInTheDocument();
+    const evacuateButtons = screen.getAllByRole('button', { name: 'Evacuate' });
+    fireEvent.click(evacuateButtons[evacuateButtons.length - 1]);
+
+    await waitFor(() => expect(evacuateNode).toHaveBeenCalledWith({ node: 'gui01', body: {} }));
   });
 });
