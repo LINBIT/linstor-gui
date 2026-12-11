@@ -172,3 +172,11 @@ export {
 };
 
 export type { APICALLRC, APICALLRCLIST };
+export { subscribeLINSTORSSE, parseSSEFrames } from './sse';
+export type {
+  LINSTORSSEPath,
+  LINSTORNodeEventName,
+  LINSTORPromotionEventName,
+  LINSTORSSEEvent,
+  LINSTORSSEOptions,
+} from './sse';

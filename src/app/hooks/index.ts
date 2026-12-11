@@ -16,3 +16,4 @@ export { ThemeModeProvider } from './ThemeModeProvider';
 export { useWidth } from './useWidth';
 export { usePreloadIframes, preconnectToGrafana } from './usePreloadIframes';
 export { useLinstorVersion, MIN_API_VERSION } from './useLinstorVersion';
+export { useLINSTORNodeEvents, useLINSTORPromotionEvents, LINSTOR_EVENT_DEBOUNCE_MS } from './useLINSTOREvents';

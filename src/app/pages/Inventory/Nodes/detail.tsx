@@ -39,6 +39,7 @@ import { useSettings, useUIMode } from '@app/features/settings/useSettings';
 import { UIMode } from '@app/features/settings/types';
 import { grafanaEnabled } from '@app/features/settings/grafana';
 import GrafanaCharts from '@app/components/GrafanaCharts';
+import { useLINSTORNodeEvents } from '@app/hooks/useLINSTOREvents';
 
 import NetInterfaceList from './components/NetInterfaceList';
 
@@ -54,6 +55,8 @@ const NodeDetail: React.FC = () => {
   const [requestedTab, setRequestedTab] = useState(() => searchParams.get('tab'));
   const [evacuateOpen, setEvacuateOpen] = useState(false);
   const [restoreOpen, setRestoreOpen] = useState(false);
+
+  useLINSTORNodeEvents({ node });
 
   const {
     data: nodeInfo,

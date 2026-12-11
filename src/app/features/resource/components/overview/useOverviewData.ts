@@ -7,6 +7,7 @@
 import { useCallback, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { getResourceDefinition, ResourceDefinitionListQuery } from '@app/features/resourceDefinition';
+import { useLINSTORPromotionEvents } from '@app/hooks/useLINSTOREvents';
 import { useResourcesView } from '../../hooks/useResourcesView';
 import { mergeOverviewRows } from './rows';
 
@@ -14,6 +15,8 @@ export { SYNC_POLL_MS, IDLE_POLL_MS } from '../../hooks/useResourcesView';
 
 /** The overview's rows: the definitions matching `query`, each with its deployed volumes. */
 export const useOverviewData = (query: ResourceDefinitionListQuery) => {
+  useLINSTORPromotionEvents();
+
   const fetchResourceDefinitions = async () => {
     const data = await getResourceDefinition({
       ...query,

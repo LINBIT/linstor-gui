@@ -117,6 +117,27 @@ test('a node is evacuated from the list and restored from its detail page', asyn
   await expect(page.getByRole('button', { name: 'Evacuate' })).toBeVisible();
 });
 
+test('node list refreshes from SSE when a node is evacuated and restored outside the page', async ({
+  page,
+  request,
+  mockURL,
+}) => {
+  const sseConnected = page.waitForResponse((res) => res.url().includes('/v1/events/nodes') && res.status() === 200);
+  await page.goto('#/inventory/nodes');
+  await expect(rowWith(page, 'node02')).toBeVisible();
+  await sseConnected;
+
+  // Trigger evacuation out-of-band directly against the controller API: the open
+  // list should update via SSE well before its 10 s polling interval.
+  const evacuateRes = await request.put(`${mockURL}/v1/nodes/node02/evacuate`, { data: {} });
+  expect(evacuateRes.ok()).toBe(true);
+  await expect(rowWith(page, 'node02')).toContainText('EVACUATE', { timeout: 3000 });
+
+  const restoreRes = await request.put(`${mockURL}/v1/nodes/node02/restore`, { data: {} });
+  expect(restoreRes.ok()).toBe(true);
+  await expect(rowWith(page, 'node02')).not.toContainText('EVACUATE', { timeout: 3000 });
+});
+
 test('a storage pool is created on a new device, listed and deleted', async ({ page }) => {
   await page.goto('#/inventory/storage-pools');
   await page.goto('#/inventory/storage-pools/create');

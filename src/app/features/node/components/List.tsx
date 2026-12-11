@@ -33,6 +33,7 @@ import { ActiveControllerTag } from './ActiveControllerTag';
 import { EvacuateNodeModal, RestoreNodeModal } from './NodeMaintenanceModals';
 import { isNodeRestorable } from '../maintenance';
 import { useDeleteAction, deletingRowClass } from '@app/hooks/useDeleteAction';
+import { useLINSTORNodeEvents } from '@app/hooks/useLINSTOREvents';
 import { labelRowCheckbox } from '@app/utils/rowSelection';
 import { useInvalidateResourcesView } from '@app/features/resource/hooks/useResourcesView';
 import { ActionColumnTitle } from '@app/components/ActionColumnTitle';
@@ -65,6 +66,8 @@ export const List = () => {
 
   const mode = useUIMode();
   const activeController = useActiveController();
+
+  useLINSTORNodeEvents();
 
   const { data: linstorVersion, isFetched: versionFetched } = useQuery({
     queryKey: ['linstorVersion'],

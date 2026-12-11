@@ -31,6 +31,38 @@ export const buildHandlers = ({
   const keyValueStores = new Map();
   const kvInstance = (name) => ({ name, props: { ...keyValueStores.get(name) } });
 
+  // Active SSE subscribers per stream so mutations (and test triggers) can push
+  // live events without ending the response.
+  const nodeEventClients = new Set();
+  const promotionEventClients = new Set();
+
+  const openSSEStream = (clients, req, res) => {
+    res.writeHead(200, {
+      'Content-Type': 'text/event-stream; charset=utf-8',
+      'Cache-Control': 'no-cache',
+      Connection: 'keep-alive',
+      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Headers': '*',
+    });
+    res.flushHeaders?.();
+    res.write(': connected\n\n');
+    clients.add(res);
+    req.on('close', () => {
+      clients.delete(res);
+    });
+  };
+
+  const broadcastSSE = (clients, eventName, payload) => {
+    const frame = `event: ${eventName}\ndata: ${JSON.stringify(payload)}\n\n`;
+    for (const client of clients) {
+      if (client.writableEnded || client.destroyed) {
+        clients.delete(client);
+        continue;
+      }
+      client.write(frame);
+    }
+  };
+
   return {
     // ---- controller ----
     controllerVersion: () => controllerVersion(),
@@ -67,13 +99,36 @@ export const buildHandlers = ({
       const node = nodes().find((n) => n.name === params.node);
       if (!node) return notFound(res, `Node '${params.node}' not found.`);
       node.flags = Array.from(new Set([...(node.flags ?? []), 'EVACUATE']));
+      broadcastSSE(nodeEventClients, 'node-evacuate', { node });
       return [{ ret_code: 1, message: `Node '${params.node}' started to evacuate.` }];
     },
     'PUT /v1/nodes/{node}/restore': ({ params, res }) => {
       const node = nodes().find((n) => n.name === params.node);
       if (!node) return notFound(res, `Node '${params.node}' not found.`);
       node.flags = (node.flags ?? []).filter((f) => f !== 'EVACUATE' && f !== 'EVICTED');
+      broadcastSSE(nodeEventClients, 'node-restored', { node });
       return [{ ret_code: 1, message: `Node '${params.node}' restored.` }];
+    },
+
+    // ---- SSE events ----
+    'GET /v1/events/nodes': ({ req, res }) => {
+      openSSEStream(nodeEventClients, req, res);
+      return null;
+    },
+    'GET /v1/events/drbd/promotion': ({ req, res }) => {
+      openSSEStream(promotionEventClients, req, res);
+      if (req.headers['last-event-id'] === 'current') {
+        for (const rsc of resources()) {
+          res.write(
+            `event: may-promote-change\ndata: ${JSON.stringify({
+              resource_name: rsc.name,
+              node_name: rsc.node_name,
+              may_promote: Boolean(rsc.state?.in_use),
+            })}\n\n`,
+          );
+        }
+      }
+      return null;
     },
 
     // ---- storage pool definitions ----
