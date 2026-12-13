@@ -54,7 +54,7 @@
       "enabled": false
     },
     {
-      "description": "TypeScript stays below 7 until typescript-eslint supports it (typescript-eslint/typescript-eslint#10940)",
+      "description": "TypeScript stays below 7 while openapi-typescript blocks it (openapi-ts/openapi-typescript#2841, project unmaintained: #2874)",
       "matchDepNames": [
         "typescript"
       ],
