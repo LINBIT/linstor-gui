@@ -6,10 +6,9 @@
 
 // react-apexcharts' default entry brings every apexcharts chart type and
 // feature (~940 kB). The core entry starts bare; register what the GUI draws:
-// bar and pie charts, their legends, and keyboard navigation of the series.
+// bar charts and keyboard navigation of the series (StoragePoolInfo renders
+// its own legend).
 import 'apexcharts/bar';
-import 'apexcharts/pie';
-import 'apexcharts/features/legend';
 import 'apexcharts/features/keyboard';
 
 export { default } from 'react-apexcharts/core';

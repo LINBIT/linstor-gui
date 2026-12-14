@@ -18,7 +18,7 @@ import { OverviewHeader } from './OverviewHeader';
 import { NodeTooltip } from './NodeTooltip';
 import { ChartLegend } from './ChartLegend';
 
-// apexcharts is the largest chunk the GUI ships (~710 kB). Loaded lazily, it
+// apexcharts is the largest chunk the GUI ships (~650 kB). Loaded lazily, it
 // downloads alongside the storage pool request instead of holding back the
 // whole page that shows this card. The download starts when the card (or its
 // skeleton) mounts, not when the pools have arrived and the chart renders:
