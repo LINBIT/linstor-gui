@@ -152,14 +152,11 @@ export default defineConfig(({ mode, command }) => {
       // whole group — apexcharts, every antd component — into the entry.
       // Pages are lazy (routes/), so the bundler's own split is the smaller one.
       sourcemap: false, // Disable sourcemaps in production
-      // Two lazy chunks sit between 500 and 700 kB and cannot be split
-      // further: apexcharts (~650 kB: apexcharts 8's core plus the bar chart
-      // and keyboard feature @app/components/Chart registers; StoragePoolInfo
-      // imports it lazily, so it never holds back the Dashboard), and the OCF
-      // agent catalog data behind the reactor editor (~540 kB). Anything else
-      // crossing 500 kB should still warn, which fails the build (warningGate),
-      // so the limit only covers those two.
-      chunkSizeWarningLimit: 700,
+      // One lazy chunk sits between 500 and 560 kB and cannot be split
+      // further: the OCF agent catalog data behind the reactor editor (~540 kB).
+      // Anything else crossing 500 kB should still warn, which fails the build
+      // (warningGate), so the limit only covers that one.
+      chunkSizeWarningLimit: 560,
       cssCodeSplit: true,
       // Vite's default oxc minifier; terser took 95% of the build time.
       rolldownOptions: {
@@ -167,15 +164,12 @@ export default defineConfig(({ mode, command }) => {
         // (antd's Button, Form, Modal…) into the entry to save chunk loads,
         // which tripled it to 1.2 MB. Without that pass the entry is 262 kB.
         experimental: { chunkOptimization: { avoidRedundantChunkLoads: false } },
-        // Our own modules only matter for their exports, so an unused export
-        // of a feature barrel (e.g. node's chart components behind useNodes)
-        // no longer drags apexcharts into every page. i18n.ts initialises on
-        // import, components/Chart registers the apexcharts chart types and
-        // features it imports; CSS and node_modules keep the default.
+        // Our own modules only matter for their exports, so unused exports of
+        // a feature barrel can be tree-shaken cleanly. i18n.ts initialises on
+        // import; CSS and node_modules keep the default.
         treeshake: {
           moduleSideEffects: [
             { test: /\/src\/i18n\.ts$/, sideEffects: true },
-            { test: /\/src\/app\/components\/Chart\/index\.ts$/, sideEffects: true },
             { test: /\/src\/.*\.tsx?$/, sideEffects: false },
           ],
         },

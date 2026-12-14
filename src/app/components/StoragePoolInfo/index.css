@@ -4,32 +4,68 @@
  * Author: Liang Li <liang.li@linbit.com>
  */
 
-/* Storage pool chart: the hover state is toggled with classList on the SVG
- * apexcharts generates (segments, x-axis labels) and on the node tooltip and
- * legend rows, so these rules select by class rather than sit on elements.
- * The !important ones beat the fill/stroke apexcharts writes inline. */
+/* Storage pool chart: hover and highlight rules for the visx SVG segments,
+ * x-axis labels, floating segment tooltip, node overlay tooltip, and legend. */
 
-.storage-pool-chart .storage-pool-hovered-segment,
-.storage-pool-chart .storage-pool-hovered-series-segment {
-  stroke: var(--icon-subtle) !important;
-  stroke-width: 2px !important;
-}
-
-.storage-pool-chart.is-legend-hovering .apexcharts-bar-series .apexcharts-series path {
+.storage-pool-chart.is-legend-hovering .storage-pool-bar-series .storage-pool-series rect {
   opacity: 0.2;
   transition: opacity 150ms ease;
 }
 
 .storage-pool-chart.is-legend-hovering
-  .apexcharts-bar-series
-  .apexcharts-series
-  path.storage-pool-hovered-series-segment {
+  .storage-pool-bar-series
+  .storage-pool-series
+  rect.storage-pool-hovered-series-segment {
   opacity: 1;
 }
 
 .storage-pool-chart .storage-pool-hovered-xaxis-label {
-  fill: var(--text-primary) !important;
-  font-weight: 700 !important;
+  fill: var(--text-primary);
+  font-weight: 700;
+}
+
+.storage-pool-chart .storage-pool-segment-tooltip {
+  position: absolute;
+  pointer-events: none;
+  z-index: 4;
+  min-width: 160px;
+  border-radius: 6px;
+  border: 1px solid var(--border-default);
+  background: var(--bg-page);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.storage-pool-chart .storage-pool-segment-tooltip-header {
+  padding: 6px 10px;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.storage-pool-chart .storage-pool-segment-tooltip-body {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.storage-pool-chart .storage-pool-segment-tooltip-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 9999px;
+  flex: 0 0 auto;
+}
+
+.storage-pool-chart .storage-pool-segment-tooltip-value {
+  color: var(--text-primary);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 @keyframes storagePoolNodeOverlayFadeIn {

@@ -6,8 +6,8 @@
 
 import { test, expect, type Page } from '../fixtures';
 
-// The Dashboard's storage pool chart in a real browser: which node the pointer
-// is over is worked out from the laid-out SVG, which jsdom cannot provide.
+// The Dashboard's storage pool chart in a real browser: verifies the visx SVG
+// layout, column hover overlay, segment tooltip, and legend highlighting.
 // Default scenario: node01..node03, each with storage pools.
 
 /** The e2e tsconfig has no DOM types: just what is read off a bar segment. */
@@ -15,17 +15,18 @@ type Classed = { classList: { contains: (name: string) => boolean } };
 type Series = { querySelectorAll: (selector: string) => ArrayLike<Classed> };
 
 const chart = (page: Page) => page.locator('.storage-pool-chart');
-const xLabels = (page: Page) => chart(page).locator('.apexcharts-xaxis-texts-g text');
-const series = (page: Page) => chart(page).locator('.apexcharts-bar-series .apexcharts-series');
+const xLabels = (page: Page) => chart(page).getByTestId('storage-pool-xaxis-label');
+const series = (page: Page) => chart(page).locator('.storage-pool-bar-series .storage-pool-series');
 const tooltip = (page: Page) => chart(page).locator('.storage-pool-node-tooltip');
+const segmentTooltip = (page: Page) => chart(page).locator('.storage-pool-segment-tooltip');
 
 /** How many bar segments carry the class, and at which node (bar) index each one sits. */
 const marked = (page: Page, className: string) =>
   series(page).evaluateAll(
     (all: Series[], cls: string) =>
       all.flatMap((s) =>
-        Array.from(s.querySelectorAll('path'))
-          .map((path, index) => (path.classList.contains(cls) ? index : -1))
+        Array.from(s.querySelectorAll('rect'))
+          .map((rect, index) => (rect.classList.contains(cls) ? index : -1))
           .filter((index) => index >= 0),
       ),
     className,
@@ -34,18 +35,17 @@ const marked = (page: Page, className: string) =>
 /** Moves the pointer into the plot, above the given node's axis label. */
 const hoverNode = async (page: Page, index: number) => {
   const label = await xLabels(page).nth(index).boundingBox();
-  const grid = await chart(page).locator('.apexcharts-grid').boundingBox();
-  expect(label && grid).toBeTruthy();
-  await page.mouse.move(label!.x + label!.width / 2, grid!.y + grid!.height / 2);
+  const plot = await chart(page).getByTestId('storage-pool-plot-area').boundingBox();
+  expect(label && plot).toBeTruthy();
+  await page.mouse.move(label!.x + label!.width / 2, plot!.y + plot!.height / 2);
 };
 
 test.beforeEach(async ({ page }) => {
   await page.goto('#/');
   await expect(xLabels(page)).toHaveCount(3);
   expect((await xLabels(page).allTextContents()).sort()).toEqual(['node01', 'node02', 'node03']);
-  // Wait for apexcharts' entry animation: the hover regions are measured from the bars.
   await expect
-    .poll(async () => (await series(page).first().locator('path').nth(2).boundingBox())?.height ?? 0)
+    .poll(async () => (await series(page).first().locator('rect').nth(2).boundingBox())?.height ?? 0)
     .toBeGreaterThan(0);
 });
 
@@ -90,8 +90,8 @@ test('hovering a legend entry marks that series on every node, and only that one
   const highlighted = await series(page).evaluateAll((all: Series[]) =>
     all.map(
       (s) =>
-        Array.from(s.querySelectorAll('path')).filter((p) =>
-          p.classList.contains('storage-pool-hovered-series-segment'),
+        Array.from(s.querySelectorAll('rect')).filter((r) =>
+          r.classList.contains('storage-pool-hovered-series-segment'),
         ).length,
     ),
   );
@@ -112,4 +112,16 @@ test('hovering a figure in the tooltip marks that series at this node only', asy
   // The tooltip keeps the node: moving onto it must not clear the hover.
   await expect(xLabels(page).nth(2)).toHaveClass(/storage-pool-hovered-xaxis-label/);
   expect(await marked(page, 'storage-pool-hovered-series-segment')).toEqual([2]);
+});
+
+test('hovering a bar segment shows the floating segment tooltip', async ({ page }) => {
+  // Series 1 is the first pool's Free bar (tall enough to target directly).
+  const bar = series(page).nth(1).locator('rect').first();
+  const box = await bar.boundingBox();
+  expect(box && box.height > 10).toBeTruthy();
+  await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2);
+
+  await expect(segmentTooltip(page)).toBeVisible();
+  await expect(segmentTooltip(page)).toContainText('Free:');
+  expect(await marked(page, 'storage-pool-hovered-segment')).toEqual([0]);
 });
