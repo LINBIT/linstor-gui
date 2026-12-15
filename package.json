@@ -1,6 +1,6 @@
 {
   "name": "linstor-gui",
-  "version": "2.7.2",
+  "version": "2.7.3",
   "engines": {
     "node": ">=24"
   },

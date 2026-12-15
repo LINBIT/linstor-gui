@@ -1,7 +1,7 @@
 %define debug_package %{nil}
 
 Name: linstor-gui
-Version: 2.7.2
+Version: 2.7.3
 Release: 1
 Summary: GUI for LINSTOR
 %global tarball_version %(echo "%{version}" | sed -e 's/~rc/-rc/' -e 's/~alpha/-alpha/')
@@ -34,6 +34,9 @@ make install DESTDIR=%{buildroot}
 
 
 %changelog
+* Tue Dec 15 2026 Christoph Böhmwalder <christoph.boehmwalder@linbit.com> - 2.7.3-1
+- New upstream release
+
 * Wed Nov 25 2026 Christoph Böhmwalder <christoph.boehmwalder@linbit.com> - 2.7.2-1
 - New upstream release
 

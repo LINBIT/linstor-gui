@@ -5842,6 +5842,16 @@ export const allAgents = {
             default: '',
           },
           {
+            name: 'metric',
+            unique: false,
+            required: false,
+            shortdesc: 'Metric of the IP address',
+            longdesc:
+              'Metric of the IP address.\n\nNote: This configuration is supported with Linux kernel 5.14.0\n(or newer) and iproute 5.15.0 (or newer).',
+            type: 'integer',
+            default: '',
+          },
+          {
             name: 'broadcast',
             unique: false,
             required: false,
