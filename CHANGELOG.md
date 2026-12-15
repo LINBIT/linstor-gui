@@ -1,40 +1,31 @@
 # Changelog
 
-# Unreleased
+# 2.7.3 - 2026-12-15
 
 ### Added
 
-- Live node and resource updates via LINSTOR Server-Sent Events (SSE)
-- Evacuate and Restore actions for nodes, with EVACUATE and EVICTED status indicators on the Nodes list
+- Live node and resource updates via LINSTOR SSE
+- Evacuate and Restore actions for nodes, with EVACUATE and EVICTED status indicators
 
 ### Changed
 
-- Require CHANGELOG.md to be updated in pre-commit when changing source files under src/
-- Replace ApexCharts with visx for the Storage Pool Overview chart, cutting the chart bundle size by ~90%
-- Replace ESLint with oxlint for faster linting
-- Renovate skips `package.json` `overrides` so npm 11 `EOVERRIDE` errors no longer block grouped dependency updates
-- Gateway create form tests no longer fail now and then on a navigation timer left over from an earlier test
-- Neutral example addresses in the Grafana URL and auth token IP filter fields
-- Tests for the Gateway create forms, the Grafana stats page and the Dashboard chart's hover in a real browser
-- Unit tests that could never fail replaced with tests of the real code
-- Dashboard chart loads together with its data; the setup wizard, the faulty resources table and the controller token prompt load only when shown
-- Dependency updates are opened when they are released instead of weekly on Mondays
+- Smaller Storage Pool Overview chart bundle (~90% reduction)
+- Faster Dashboard load by loading the chart with its data and deferring dialogs until opened
+- Resource list fetched once per poll across views instead of once per view
+- Neutral placeholder addresses in Grafana URL and auth token IP filter fields
 - Update dependencies
-- The resource list is fetched once per poll for the whole page instead of once per view
-- Pages use antd only through the GUI's own components (@app/components), enforced by a lint rule
 
 ### Fixed
 
-- Node list keeping a stale connection status while open instead of refreshing it
-- Controller page saying nothing matches, and leaving the rest of the page empty, when the controller has no properties
-- Create network interface starting on PLAIN 3366 on an SSL cluster and keeping port 3366 when SSL is chosen; it now follows the cluster's nodes, the port follows the type and cannot be left empty, and only interfaces with a satellite port can be set active
-- Opening the controller over HTTPS after enabling token auth going to port 3371 even when the controller serves HTTPS on another port
-- Dashboard chart not marking the hovered node's bars and name: hovering redrew the chart and dropped the marks
-- Create Node and the cluster setup wizard always creating a PLAIN satellite connection, leaving new nodes of an SSL cluster OFFLINE; both now offer PLAIN or SSL, defaulting to what the cluster's nodes use
-- Weekly dependency update not opened because Renovate's npm 12 refused to update the lock file
-- DRBD Reactor list showing a configuration as Stopped after saving it, until the page was reloaded
-- Changing pages no longer reloads and rewrites the GUI settings in the key-value store
-- Snapshot restore to a new resource failing for good on retry with "already exists" after a step had failed; a retry now continues from the failed step, and a deployed target is refused before anything is written
+- Node list not refreshing connection status while open
+- Controller page appearing empty when the controller has no properties
+- Create Network Interface defaulting to PLAIN:3366 on SSL clusters, allowing empty ports, and letting non-satellite interfaces be set active
+- Redirect to HTTPS after enabling token auth always using port 3371 instead of the configured port
+- Dashboard chart not highlighting the hovered node's bars and label
+- Create Node and setup wizard always using PLAIN on SSL clusters (now default to the cluster's PLAIN/SSL setting)
+- DRBD Reactor config showing as Stopped after saving until page reload
+- Navigating between pages reloading and rewriting GUI settings in the key-value store
+- Retrying a failed snapshot restore to a new resource failing with "already exists" (retries now resume from the failed step and reject already-deployed targets)
 
 # 2.7.2 - 2026-11-25
 
