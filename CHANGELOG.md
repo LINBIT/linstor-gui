@@ -2,8 +2,16 @@
 
 # Unreleased
 
+### Added
+
+- Live node and resource updates via LINSTOR Server-Sent Events (SSE)
+- Evacuate and Restore actions for nodes, with EVACUATE and EVICTED status indicators on the Nodes list
+
 ### Changed
 
+- Require CHANGELOG.md to be updated in pre-commit when changing source files under src/
+- Replace ApexCharts with visx for the Storage Pool Overview chart, cutting the chart bundle size by ~90%
+- Replace ESLint with oxlint for faster linting
 - Renovate skips `package.json` `overrides` so npm 11 `EOVERRIDE` errors no longer block grouped dependency updates
 - Gateway create form tests no longer fail now and then on a navigation timer left over from an earlier test
 - Neutral example addresses in the Grafana URL and auth token IP filter fields
@@ -17,6 +25,7 @@
 
 ### Fixed
 
+- Node list keeping a stale connection status while open instead of refreshing it
 - Controller page saying nothing matches, and leaving the rest of the page empty, when the controller has no properties
 - Create network interface starting on PLAIN 3366 on an SSL cluster and keeping port 3366 when SSL is chosen; it now follows the cluster's nodes, the port follows the type and cannot be left empty, and only interfaces with a satellite port can be set active
 - Opening the controller over HTTPS after enabling token auth going to port 3371 even when the controller serves HTTPS on another port

@@ -56,7 +56,8 @@ dch -v "$version_and_release" \
 npm version --no-git-tag-version "${version}"
 
 git add linstor-gui.spec debian/changelog package.json package-lock.json "${ocf_catalogs[@]}"
-git commit --message "Release v$version"
+# CHANGELOG.md was already updated with the `# <version> - <date>` heading in a prior commit.
+SKIP_CHANGELOG_CHECK=1 git commit --message "Release v$version"
 git tag "v$version"
 
 # Review before anything leaves the machine. The pager matters: the OCF

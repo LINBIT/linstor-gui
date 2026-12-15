@@ -1,3 +1,17 @@
+# Require a CHANGELOG.md entry under `# Unreleased` whenever non-test source
+# files under src/ are staged. Packaging, CI, scripts, tests, merge commits,
+# and explicit SKIP_CHANGELOG_CHECK=1 opt-outs (e.g. scripts/release.sh) are
+# exempted.
+merge_head="$(git rev-parse --git-path MERGE_HEAD)"
+if [ "${SKIP_CHANGELOG_CHECK:-0}" != "1" ] && [ ! -f "$merge_head" ]; then
+  staged_files="$(git diff --cached --name-only)"
+  has_src_change="$(printf '%s\n' "$staged_files" | grep -E '^src/' | grep -vE '(/__test__/|\.(test|spec)\.[^/]+$|^src/setupTests\.ts$|^src/app/testing/)' || true)"
+  if [ -n "$has_src_change" ] && ! printf '%s\n' "$staged_files" | grep -qx 'CHANGELOG.md'; then
+    echo "ERROR: CHANGELOG.md is not staged. Add an entry under '# Unreleased' when changing src/ (or set SKIP_CHANGELOG_CHECK=1 if truly exempt)." >&2
+    exit 1
+  fi
+fi
+
 # Only what is staged: lint-staged lints and formats the staged files (and
 # keeps unstaged hunks out of the commit), then the project must type-check.
 # The test suite runs in CI; run `npm test` yourself for a larger change.
