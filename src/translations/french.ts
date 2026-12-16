@@ -44,6 +44,9 @@ const fr = {
     parameter_removed: 'Paramètre {{name}} supprimé',
     please_select_parameter: 'Veuillez sélectionner un paramètre',
     agent_metadata_not_found: 'Métadonnées de l’agent introuvables',
+    agent_catalog_load_failed: 'Impossible de charger le catalogue des agents de ressources',
+    agent_catalog_load_failed_hint:
+      'Réessayez. Si l’échec persiste, enregistrez vos modifications et rechargez la page.',
     please_select_provider_and_agent: 'Veuillez sélectionner un fournisseur et un agent',
     added_ocf_agent: 'Agent OCF ajouté : {{agent}}',
     please_enter_unit_name: 'Veuillez saisir un nom d’unité',

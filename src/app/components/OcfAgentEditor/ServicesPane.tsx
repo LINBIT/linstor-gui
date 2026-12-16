@@ -16,6 +16,7 @@ import { Alert, Card, Empty, Form, Space } from 'antd';
 import { Button } from '@app/components/Button';
 import { Input } from '@app/components/Input';
 import { Select } from '@app/components/Select';
+import { CatalogLoadError } from './CatalogLoadError';
 import { SortableAgentItem } from './SortableAgentItem';
 import type { AgentFormValue } from './agentForm';
 import type { OcfAgentWithMetadata, ParsedOcfAgent, ResourceAgent, ResourceAgentsByProvider } from './types';
@@ -36,6 +37,8 @@ interface ServicesPaneProps {
   parsedAgents: OcfAgentWithMetadata[];
   allAgents: ResourceAgentsByProvider;
   catalogLoading?: boolean;
+  catalogFailed?: boolean;
+  onRetryCatalog: () => void;
   findAgentMetadata: (agent: ParsedOcfAgent) => ResourceAgent | null;
   expandedKeys: Set<string>;
   addedParams: Map<number, Set<string>>;
@@ -62,6 +65,8 @@ export const ServicesPane = ({
   parsedAgents,
   allAgents,
   catalogLoading = false,
+  catalogFailed = false,
+  onRetryCatalog,
   findAgentMetadata,
   expandedKeys,
   addedParams,
@@ -146,6 +151,8 @@ export const ServicesPane = ({
             </Form.Item>
           </div>
         )}
+
+        {catalogFailed && <CatalogLoadError onRetry={onRetryCatalog} className="mb-3" />}
 
         {/* OCF Agents List with Drag and Drop */}
 

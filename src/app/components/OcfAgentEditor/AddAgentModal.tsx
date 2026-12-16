@@ -18,6 +18,7 @@ import {
   availablePlatforms,
   filterAgentsByPlatform,
 } from './agentCatalog';
+import { CatalogLoadError } from './CatalogLoadError';
 import { labelRowCheckbox } from '@app/utils/rowSelection';
 
 interface AddAgentModalProps {
@@ -30,6 +31,8 @@ interface AddAgentModalProps {
   onAgentChange: (agent: string) => void;
   agents: CatalogAgent[] | null;
   loading?: boolean;
+  /** Platforms whose catalog could not be loaded. */
+  failedPlatforms?: AgentPlatform[];
   onPlatformsChange?: (platforms: AgentPlatform[]) => void;
 }
 
@@ -43,6 +46,7 @@ export function AddAgentModal({
   onAgentChange,
   agents,
   loading = false,
+  failedPlatforms = [],
   onPlatformsChange,
 }: AddAgentModalProps) {
   const { t } = useTranslation();
@@ -50,6 +54,9 @@ export function AddAgentModal({
   // Linux only until Windows is ticked, so a Linux cluster is never offered
   // agents it cannot run.
   const [platforms, setPlatforms] = useState<AgentPlatform[]>(DEFAULT_AGENT_PLATFORMS);
+
+  // A platform that is not selected is not missed.
+  const failedSelected = platforms.filter((platform) => failedPlatforms.includes(platform));
 
   const handlePlatformsChange = (next: AgentPlatform[]) => {
     setPlatforms(next);
@@ -178,6 +185,8 @@ export function AddAgentModal({
           aria-label={t('common:filter_platform')}
           className="w-full"
         />
+
+        {failedSelected.length > 0 && <CatalogLoadError onRetry={() => onPlatformsChange?.(failedSelected)} />}
 
         <Table
           size="small"

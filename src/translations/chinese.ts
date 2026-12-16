@@ -44,6 +44,8 @@ const zh = {
     parameter_removed: '已移除参数 {{name}}',
     please_select_parameter: '请选择一个参数',
     agent_metadata_not_found: '未找到该代理的元数据',
+    agent_catalog_load_failed: '无法加载资源代理目录',
+    agent_catalog_load_failed_hint: '请重试。如果仍然失败，请保存更改并重新加载页面。',
     please_select_provider_and_agent: '请选择提供方和代理',
     added_ocf_agent: '已添加 OCF 代理：{{agent}}',
     please_enter_unit_name: '请输入单元名称',

@@ -44,6 +44,8 @@ const en = {
     parameter_removed: 'Parameter {{name}} removed',
     please_select_parameter: 'Please select a parameter',
     agent_metadata_not_found: 'Agent metadata not found',
+    agent_catalog_load_failed: 'Could not load the resource agent catalog',
+    agent_catalog_load_failed_hint: 'Retry. If it keeps failing, save your changes and reload the page.',
     please_select_provider_and_agent: 'Please select provider and agent',
     added_ocf_agent: 'Added OCF agent: {{agent}}',
     please_enter_unit_name: 'Please enter a unit name',

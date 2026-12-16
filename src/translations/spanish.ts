@@ -44,6 +44,8 @@ const es = {
     parameter_removed: 'Parámetro {{name}} eliminado',
     please_select_parameter: 'Seleccione un parámetro',
     agent_metadata_not_found: 'No se encontraron los metadatos del agente',
+    agent_catalog_load_failed: 'No se pudo cargar el catálogo de agentes de recursos',
+    agent_catalog_load_failed_hint: 'Vuelva a intentarlo. Si sigue fallando, guarde los cambios y recargue la página.',
     please_select_provider_and_agent: 'Seleccione el proveedor y el agente',
     added_ocf_agent: 'Agente OCF añadido: {{agent}}',
     please_enter_unit_name: 'Introduzca un nombre de unidad',

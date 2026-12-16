@@ -34,8 +34,13 @@ export function useAgentList(form: FormInstance, t: TFunction) {
   // Resource agent catalogs loaded on demand per platform (defaulting to
   // DEFAULT_AGENT_PLATFORMS so Linux-only sessions do not fetch Windows data).
   const [agentList, setAgentList] = useState<CatalogAgent[]>(() => getCachedPlatformAgents());
-  const [catalogLoading, setCatalogLoading] = useState<boolean>(() => !arePlatformsLoaded(DEFAULT_AGENT_PLATFORMS));
-  const requestedPlatformsRef = useRef<Set<AgentPlatform>>(new Set());
+  const [loadingPlatforms, setLoadingPlatforms] = useState<AgentPlatform[]>(() =>
+    DEFAULT_AGENT_PLATFORMS.filter((p) => !arePlatformsLoaded([p])),
+  );
+  const catalogLoading = loadingPlatforms.length > 0;
+  // Platforms whose last load failed. They are only loaded again on request:
+  // retrying by itself would loop for as long as the download keeps failing.
+  const [failedPlatforms, setFailedPlatforms] = useState<AgentPlatform[]>([]);
   const mountedRef = useRef(true);
 
   useEffect(() => {
@@ -46,26 +51,30 @@ export function useAgentList(form: FormInstance, t: TFunction) {
   }, []);
 
   const ensurePlatforms = useCallback((platforms: AgentPlatform[]) => {
-    const missing = platforms.filter((p) => !arePlatformsLoaded([p]) || !requestedPlatformsRef.current.has(p));
-    if (missing.length === 0) return;
-    missing.forEach((p) => requestedPlatformsRef.current.add(p));
-
-    if (arePlatformsLoaded(platforms)) {
+    // Each platform settles by itself, so one that is done neither ends the
+    // loading state of another nor is lost when the other one fails.
+    const settle = (platform: AgentPlatform, failed: boolean) => {
+      if (!mountedRef.current) return;
       setAgentList(getCachedPlatformAgents());
-      setCatalogLoading(false);
-      return;
-    }
+      setFailedPlatforms((prev) => [...prev.filter((p) => p !== platform), ...(failed ? [platform] : [])]);
+      setLoadingPlatforms((prev) => prev.filter((p) => p !== platform));
+    };
 
-    setCatalogLoading(true);
-    Promise.all(missing.map((p) => loadPlatformAgents(p)))
-      .then(() => {
-        if (!mountedRef.current) return;
-        setAgentList(getCachedPlatformAgents());
-      })
-      .finally(() => {
-        if (mountedRef.current) setCatalogLoading(false);
-      });
+    platforms.forEach((platform) => {
+      if (arePlatformsLoaded([platform])) {
+        settle(platform, false);
+        return;
+      }
+      setFailedPlatforms((prev) => prev.filter((p) => p !== platform));
+      setLoadingPlatforms((prev) => (prev.includes(platform) ? prev : [...prev, platform]));
+      loadPlatformAgents(platform).then(
+        () => settle(platform, false),
+        () => settle(platform, true),
+      );
+    });
   }, []);
+
+  const retryFailedPlatforms = useCallback(() => ensurePlatforms(failedPlatforms), [ensurePlatforms, failedPlatforms]);
 
   useEffect(() => {
     ensurePlatforms(DEFAULT_AGENT_PLATFORMS);
@@ -73,23 +82,26 @@ export function useAgentList(form: FormInstance, t: TFunction) {
 
   const allAgents: ResourceAgentsByProvider = useMemo(() => buildAgentCatalog(agentList), [agentList]);
 
+  const hasUnmatchedAgent = useMemo(
+    () =>
+      parsedAgents.some((entry) => {
+        const ocf = entry.item.is_ocf ? entry.item.ocf_agent : null;
+        if (!ocf || entry.metadata) return false;
+        return !allAgents.providers[ocf.provider]?.some((a) => a.name === ocf.agent_type);
+      }),
+    [parsedAgents, allAgents],
+  );
+
   // If a loaded TOML references an OCF agent not found in the default platform
   // catalog (for example a Windows agent opened in a Linux-default build),
   // fetch the remaining platform catalogs automatically.
   useEffect(() => {
-    if (catalogLoading || parsedAgents.length === 0) return;
-    const unloaded = AGENT_PLATFORMS.filter((p) => !arePlatformsLoaded([p]));
-    if (unloaded.length === 0) return;
-
-    const hasUnmatchedOcf = parsedAgents.some((entry) => {
-      const ocf = entry.item.is_ocf ? entry.item.ocf_agent : null;
-      if (!ocf || entry.metadata) return false;
-      return !allAgents.providers[ocf.provider]?.some((a) => a.name === ocf.agent_type);
-    });
-    if (hasUnmatchedOcf) {
+    if (catalogLoading || !hasUnmatchedAgent) return;
+    const unloaded = AGENT_PLATFORMS.filter((p) => !arePlatformsLoaded([p]) && !failedPlatforms.includes(p));
+    if (unloaded.length > 0) {
       ensurePlatforms(unloaded);
     }
-  }, [parsedAgents, allAgents, catalogLoading, ensurePlatforms]);
+  }, [hasUnmatchedAgent, catalogLoading, failedPlatforms, ensurePlatforms]);
 
   // Expanded agent keys
   const [expandedKeys, setExpandedKeys] = useState<Set<string>>(new Set());
@@ -335,7 +347,11 @@ export function useAgentList(form: FormInstance, t: TFunction) {
     allAgents,
     agentList,
     catalogLoading,
+    failedPlatforms,
+    // Only a problem for the configuration when it uses an agent that is missing.
+    catalogFailed: hasUnmatchedAgent && failedPlatforms.length > 0,
     ensurePlatforms,
+    retryFailedPlatforms,
     expandedKeys,
     findAgentMetadata,
     handleDragEnd,

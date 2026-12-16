@@ -44,6 +44,9 @@ const tr = {
     parameter_removed: '{{name}} parametresi kaldırıldı',
     please_select_parameter: 'Lütfen bir parametre seçin',
     agent_metadata_not_found: 'Ajan meta verisi bulunamadı',
+    agent_catalog_load_failed: 'Kaynak ajanı kataloğu yüklenemedi',
+    agent_catalog_load_failed_hint:
+      'Yeniden deneyin. Sorun devam ederse değişikliklerinizi kaydedip sayfayı yeniden yükleyin.',
     please_select_provider_and_agent: 'Lütfen sağlayıcı ve ajan seçin',
     added_ocf_agent: 'OCF ajanı eklendi: {{agent}}',
     please_enter_unit_name: 'Lütfen bir birim adı girin',

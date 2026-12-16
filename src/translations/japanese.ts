@@ -43,6 +43,9 @@ const ja = {
     parameter_removed: 'パラメータ {{name}} を削除しました',
     please_select_parameter: 'パラメータを選択してください',
     agent_metadata_not_found: 'エージェントのメタデータが見つかりません',
+    agent_catalog_load_failed: 'リソースエージェントのカタログを読み込めませんでした',
+    agent_catalog_load_failed_hint:
+      '再試行してください。失敗が続く場合は、変更を保存してページを再読み込みしてください。',
     please_select_provider_and_agent: 'プロバイダとエージェントを選択してください',
     added_ocf_agent: 'OCF エージェントを追加しました: {{agent}}',
     please_enter_unit_name: 'ユニット名を入力してください',

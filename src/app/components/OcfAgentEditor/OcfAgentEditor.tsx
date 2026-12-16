@@ -75,7 +75,8 @@ export const OcfAgentEditor = forwardRef<OcfAgentEditorRef, OcfAgentEditorProps>
   const { leftPanelWidth, handleMouseDown } = useSplitPane();
 
   const agents = useAgentList(form, t);
-  const { parsedAgents, setParsedAgents, allAgents, agentList, catalogLoading, ensurePlatforms } = agents;
+  const { parsedAgents, setParsedAgents, allAgents, agentList, catalogLoading, catalogFailed, ensurePlatforms } =
+    agents;
   const params = useAgentParams(parsedAgents, setParsedAgents, allAgents, form, t);
   const doc = useReactorDocument({
     mode,
@@ -249,6 +250,8 @@ export const OcfAgentEditor = forwardRef<OcfAgentEditorRef, OcfAgentEditorProps>
                   parsedAgents={parsedAgents}
                   allAgents={allAgents}
                   catalogLoading={catalogLoading}
+                  catalogFailed={catalogFailed}
+                  onRetryCatalog={agents.retryFailedPlatforms}
                   findAgentMetadata={agents.findAgentMetadata}
                   expandedKeys={agents.expandedKeys}
                   addedParams={params.addedParams}
@@ -314,6 +317,7 @@ export const OcfAgentEditor = forwardRef<OcfAgentEditorRef, OcfAgentEditorProps>
           onAgentChange={setSelectedAgent}
           agents={agentList}
           loading={catalogLoading}
+          failedPlatforms={agents.failedPlatforms}
           onPlatformsChange={ensurePlatforms}
         />
 

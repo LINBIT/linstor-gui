@@ -44,6 +44,9 @@ const ru = {
     parameter_removed: 'Параметр {{name}} удалён',
     please_select_parameter: 'Выберите параметр',
     agent_metadata_not_found: 'Метаданные агента не найдены',
+    agent_catalog_load_failed: 'Не удалось загрузить каталог агентов ресурсов',
+    agent_catalog_load_failed_hint:
+      'Повторите попытку. Если ошибка сохраняется, сохраните изменения и обновите страницу.',
     please_select_provider_and_agent: 'Выберите поставщика и агент',
     added_ocf_agent: 'Добавлен агент OCF: {{agent}}',
     please_enter_unit_name: 'Введите имя unit',

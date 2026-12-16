@@ -110,6 +110,18 @@ describe('AddAgentModal', () => {
     expect(screen.getByRole('button', { name: /^Add$/ })).toBeDisabled();
   });
 
+  it('reports a failed catalog only while its platform is selected, and retries that one', async () => {
+    const onPlatformsChange = vi.fn();
+    renderModal({ failedPlatforms: ['windows'], onPlatformsChange });
+    expect(screen.queryByText('Could not load the resource agent catalog')).toBeNull();
+
+    await pickPlatform('Windows');
+    expect(screen.getByText('Could not load the resource agent catalog')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    expect(onPlatformsChange).toHaveBeenLastCalledWith(['windows']);
+  });
+
   it('offers all platforms and calls onPlatformsChange when a lazy loader is wired', async () => {
     const onPlatformsChange = vi.fn();
     // Only Linux is loaded so far, yet Windows must still appear in the picker
