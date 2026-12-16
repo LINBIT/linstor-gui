@@ -318,6 +318,65 @@ describe('subscribeLINSTORSSE', () => {
     stop();
   });
 
+  it('reports a reconnect once the stream is open again, not the first connection or a failed attempt', async () => {
+    const onReconnect = vi.fn();
+    const first = makeControlledStream();
+    const second = makeControlledStream();
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(first.response)
+      .mockRejectedValueOnce(new Error('controller restarting'))
+      .mockResolvedValueOnce(second.response);
+
+    const stop = subscribeLINSTORSSE('/v1/events/nodes', {
+      fetchFn: fetchMock,
+      onEvent: vi.fn(),
+      onReconnect,
+      initialRetryMs: 1000,
+    });
+
+    await vi.advanceTimersByTimeAsync(0);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(onReconnect).not.toHaveBeenCalled();
+
+    first.close();
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(onReconnect).not.toHaveBeenCalled();
+
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+    expect(onReconnect).toHaveBeenCalledTimes(1);
+
+    stop();
+  });
+
+  it('reports a reconnect when the first attempt failed and a later one connects', async () => {
+    const onReconnect = vi.fn();
+    const controlled = makeControlledStream();
+    const fetchMock = vi
+      .fn()
+      .mockRejectedValueOnce(new Error('network down'))
+      .mockResolvedValueOnce(controlled.response);
+
+    const stop = subscribeLINSTORSSE('/v1/events/nodes', {
+      fetchFn: fetchMock,
+      onEvent: vi.fn(),
+      onReconnect,
+      initialRetryMs: 1000,
+    });
+
+    await vi.advanceTimersByTimeAsync(0);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(onReconnect).not.toHaveBeenCalled();
+
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(onReconnect).toHaveBeenCalledTimes(1);
+
+    stop();
+  });
+
   it('pauses when the tab is hidden and reconnects when visible again', async () => {
     const first = makeControlledStream();
     const second = makeControlledStream();

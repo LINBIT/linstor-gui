@@ -29,6 +29,11 @@ export interface LINSTORSSEOptions<T = unknown> {
   headers?: Record<string, string>;
   onEvent: (event: LINSTORSSEEvent<T>) => void;
   onError?: (error: unknown) => void;
+  /**
+   * The stream is open again after an earlier connection or attempt. Events sent
+   * in between are lost, so whatever they keep current has to be read again.
+   */
+  onReconnect?: () => void;
   initialRetryMs?: number;
   maxRetryMs?: number;
   fetchFn?: typeof fetch;
@@ -123,6 +128,7 @@ export const subscribeLINSTORSSE = <T = unknown>(path: LINSTORSSEPath, options: 
     headers: extraHeaders,
     onEvent,
     onError,
+    onReconnect,
     initialRetryMs = DEFAULT_INITIAL_RETRY_MS,
     maxRetryMs = DEFAULT_MAX_RETRY_MS,
     fetchFn = globalThis.fetch,
@@ -131,6 +137,7 @@ export const subscribeLINSTORSSE = <T = unknown>(path: LINSTORSSEPath, options: 
   let disposed = false;
   let unsupported = false;
   let pausedForAuth = false;
+  let attempted = false;
   let rejectedToken: string | null | undefined;
   let retryDelay = initialRetryMs;
   let retryTimer: ReturnType<typeof setTimeout> | undefined;
@@ -189,6 +196,8 @@ export const subscribeLINSTORSSE = <T = unknown>(path: LINSTORSSEPath, options: 
 
     const url = `${getLINSTORBaseUrl()}${path}`;
     let sawStreamError = false;
+    const isReconnect = attempted;
+    attempted = true;
 
     try {
       const res = await fetchFn(url, {
@@ -215,6 +224,10 @@ export const subscribeLINSTORSSE = <T = unknown>(path: LINSTORSSEPath, options: 
 
       if (!res.ok || !res.body) {
         throw new Error(`LINSTOR SSE HTTP ${res.status}`);
+      }
+
+      if (isReconnect) {
+        onReconnect?.();
       }
 
       const reader = res.body.getReader();

@@ -9,6 +9,7 @@
 
 ### Fixed
 
+- Node detail staying outdated after the connection to the controller was interrupted
 - DRBD Reactor editor endlessly retrying an agent catalog that fails to download; it now shows an error with a retry
 
 # 2.7.3 - 2026-12-15

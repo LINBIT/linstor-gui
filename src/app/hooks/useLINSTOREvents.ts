@@ -23,7 +23,8 @@ interface UseLINSTORNodeEventsOptions {
 
 /**
  * Subscribes to LINSTOR's `/v1/events/nodes` SSE stream while mounted and
- * invalidates node (and, when relevant, resource) queries on live changes.
+ * invalidates node (and, when relevant, resource) queries on live changes, and
+ * all of them once the stream is back after a gap, as it may have missed any.
  */
 export const useLINSTORNodeEvents = ({
   enabled = true,
@@ -56,15 +57,23 @@ export const useLINSTORNodeEvents = ({
       }
     };
 
+    const scheduleFlush = () => {
+      if (timer !== undefined) {
+        clearTimeout(timer);
+      }
+      timer = setTimeout(flush, debounceMs);
+    };
+
     const unsubscribe = subscribeLINSTORSSE('/v1/events/nodes', {
       onEvent: (evt) => {
         if (RESOURCE_AFFECTING_NODE_EVENTS.has(evt.event)) {
           invalidateResources = true;
         }
-        if (timer !== undefined) {
-          clearTimeout(timer);
-        }
-        timer = setTimeout(flush, debounceMs);
+        scheduleFlush();
+      },
+      onReconnect: () => {
+        invalidateResources = true;
+        scheduleFlush();
       },
     });
 
@@ -84,7 +93,8 @@ interface UseLINSTORPromotionEventsOptions {
 
 /**
  * Subscribes to LINSTOR's `/v1/events/drbd/promotion` SSE stream while mounted
- * and invalidates the shared resources view on `may-promote-change` events.
+ * and invalidates the shared resources view on `may-promote-change` events. The
+ * view polls, so it catches up by itself with events missed during a reconnect.
  */
 export const useLINSTORPromotionEvents = ({
   enabled = true,

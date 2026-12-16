@@ -98,6 +98,20 @@ describe('useLINSTORNodeEvents', () => {
     },
   );
 
+  it('refetches everything node events keep current once the stream reconnects', () => {
+    const { invalidateQueries, wrapper } = createWrapper();
+    renderHook(() => useLINSTORNodeEvents({ node: 'gui01' }), { wrapper });
+
+    (hoisted.subscribe.mock.calls.at(-1)![1] as LINSTORSSEOptions).onReconnect?.();
+    vi.advanceTimersByTime(LINSTOR_EVENT_DEBOUNCE_MS);
+
+    expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: ['getNodes'] });
+    expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: ['getNodeCount'] });
+    expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: ['getNetworkByNode', 'gui01'] });
+    expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: RESOURCES_VIEW_QUERY_KEY });
+    expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: ['getStoragePool'] });
+  });
+
   it('unsubscribes and cancels pending debounce timers on unmount', () => {
     const { invalidateQueries, wrapper } = createWrapper();
     const { unmount } = renderHook(() => useLINSTORNodeEvents(), { wrapper });
