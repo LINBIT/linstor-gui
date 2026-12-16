@@ -6,8 +6,7 @@
 
 import { test, expect } from '../fixtures';
 
-// cron-parser is CommonJS; only the built bundle shows how its import resolves,
-// so this runs against the build rather than as a unit test.
+// Verifies the built schedule dialog and cron editor preview end-to-end.
 test('the schedule dialog accepts cron expressions and previews their runs', async ({ page }) => {
   await page.goto('#/schedule/list');
   await page.getByRole('button', { name: '+ Create' }).click();

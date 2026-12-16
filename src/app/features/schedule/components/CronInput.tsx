@@ -4,37 +4,20 @@
 //
 // Author: Liang Li <liang.li@linbit.com>
 
-import React, { useState, useEffect } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Modal, Space, Alert } from '@app/components/ui';
 import { Input } from '@app/components/Input';
-import { CronExpressionParser } from 'cron-parser';
-import { Cron, CronError } from 'react-js-cron';
 import { Button } from '@app/components/Button';
 
+import CronEditor from './CronEditor';
+import { expandCronExpression, getNextCronRuns, validateCronExpression } from './cronExpression';
 import { useCronReducer } from './useCronReducer';
-
-import 'react-js-cron/dist/styles.css';
 
 interface CronInputProps {
   value?: string; // cron expression value, e.g., '* * * * *'
   onChange?: (value: string) => void; // callback when value changes
 }
-
-// Validate cron expression. An empty field is not an error here: whether a
-// value is required is the form's rule to state.
-const validateCronExpression = (expression: string): string | null => {
-  if (!expression.trim()) {
-    return null;
-  }
-
-  try {
-    CronExpressionParser.parse(expression);
-    return null;
-  } catch {
-    return 'Invalid cron expression. Please check the format.';
-  }
-};
 
 // Shows exactly its value: a default shown here but not in the form would be
 // a value the form does not have. A form that wants one sets it as initial value.
@@ -43,12 +26,27 @@ const CronInput: React.FC<CronInputProps> = ({ value = '', onChange }) => {
   const [values, dispatchValues] = useCronReducer(value);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [tempCronValue, setTempCronValue] = useState('');
-  // Preview next executions for temporary value in modal
-  const [previewExecutions, setPreviewExecutions] = useState<string[]>([]);
-  // Error handling
-  const [error, setError] = useState<CronError>(undefined);
   // Input validation error; the initial value is checked once, up front.
   const [inputError, setInputError] = useState<string | null>(() => validateCronExpression(value));
+
+  const { previewExecutions, editorError } = useMemo(() => {
+    if (!isModalOpen) {
+      return { previewExecutions: [] as string[], editorError: null as string | null };
+    }
+    const trimmed = tempCronValue.trim();
+    if (!trimmed) {
+      return { previewExecutions: [] as string[], editorError: 'Cron expression cannot be empty.' };
+    }
+    try {
+      const runs = getNextCronRuns(trimmed, 5);
+      return { previewExecutions: runs.map((d) => d.toString()), editorError: null };
+    } catch (err) {
+      return {
+        previewExecutions: ['Invalid Cron Expression'],
+        editorError: err instanceof Error ? err.message : 'Invalid cron expression.',
+      };
+    }
+  }, [isModalOpen, tempCronValue]);
 
   // Update the cron value when it changes in the modal
   const handleCronChange = (newValue: string) => {
@@ -69,11 +67,12 @@ const CronInput: React.FC<CronInputProps> = ({ value = '', onChange }) => {
 
   // Update the cron value when the input field loses focus
   const handleInputBlur = () => {
-    const expression = values.inputValue.trim() ? values.inputValue : '';
-    const error = validateCronExpression(expression);
-    setInputError(error);
+    const raw = values.inputValue.trim();
+    const expression = raw ? expandCronExpression(raw) : '';
+    const err = validateCronExpression(expression);
+    setInputError(err);
 
-    if (!error) {
+    if (!err) {
       dispatchValues({
         type: 'set_values',
         value: expression,
@@ -92,44 +91,26 @@ const CronInput: React.FC<CronInputProps> = ({ value = '', onChange }) => {
   // Handle OK button click
   const handleOk = () => {
     // Don't apply if there's an error
-    if (error) return;
+    if (editorError) return;
 
+    const normalized = expandCronExpression(tempCronValue);
     // Update both cron value and input value
     dispatchValues({
       type: 'set_values',
-      value: tempCronValue,
+      value: normalized,
     });
+    setInputError(null);
     if (onChange) {
-      onChange(tempCronValue);
+      onChange(normalized);
     }
     setIsModalOpen(false);
   };
 
   // Open modal and initialize temporary value
   const handleOpenModal = () => {
-    setTempCronValue(values.cronValue);
+    setTempCronValue(values.cronValue || '0 0 * * *');
     setIsModalOpen(true);
   };
-
-  // Handle errors from Cron component
-  const handleError = (err: CronError) => {
-    setError(err);
-  };
-
-  useEffect(() => {
-    if (!tempCronValue) return;
-
-    try {
-      const interval = CronExpressionParser.parse(tempCronValue);
-      const nextTimes = [];
-      for (let i = 0; i < 5; i++) {
-        nextTimes.push(interval.next().toString());
-      }
-      setPreviewExecutions(nextTimes);
-    } catch {
-      setPreviewExecutions(['Invalid Cron Expression']);
-    }
-  }, [tempCronValue]);
 
   return (
     <div className="cron-input-container">
@@ -161,27 +142,21 @@ const CronInput: React.FC<CronInputProps> = ({ value = '', onChange }) => {
             <Button type="secondary" onClick={handleModalClose}>
               {t('common:cancel')}
             </Button>
-            <Button type="primary" onClick={handleOk} disabled={!!error}>
+            <Button type="primary" onClick={handleOk} disabled={!!editorError}>
               {t('common:ok')}
             </Button>
           </Space>
         }
         width={800}
         destroyOnHidden
-        height={600}
       >
-        <div className="min-h-[100px]">
-          <Cron value={tempCronValue} setValue={handleCronChange} onError={handleError} displayError={false} />
+        <div className="min-h-[100px] pt-2">
+          <CronEditor value={tempCronValue} onChange={handleCronChange} hasError={!!editorError} />
         </div>
 
-        {error && (
+        {editorError && (
           <div className="mt-2">
-            <Alert
-              title={t('schedule:invalid_cron_expression')}
-              description={error.description}
-              type="error"
-              showIcon
-            />
+            <Alert title={t('schedule:invalid_cron_expression')} description={editorError} type="error" showIcon />
           </div>
         )}
 

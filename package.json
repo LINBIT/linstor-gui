@@ -78,7 +78,6 @@
     "@visx/shape": "^4.0.0",
     "@visx/tooltip": "^4.0.0",
     "antd": "^6.6.8",
-    "cron-parser": "^5.10.3",
     "dayjs": "^1.10.7",
     "i18next": "^27.0.0",
     "openapi-fetch": "^0.17.0",
@@ -87,7 +86,6 @@
     "react-i18next": "^18.0.0",
     "react-icons": "^5.5.0",
     "react-inlinesvg": "^4.6.0",
-    "react-js-cron": "^6.0.2",
     "react-router-dom": "^7.18.5",
     "smol-toml": "^1.9.1"
   },
