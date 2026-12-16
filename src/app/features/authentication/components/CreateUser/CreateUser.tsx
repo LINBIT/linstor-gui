@@ -9,7 +9,7 @@ import { Form, Modal } from '@app/components/ui';
 import { Input } from '@app/components/Input';
 import Button from '@app/components/Button';
 
-import changePasswordBG from '@app/assets/changepassword-bg.svg';
+import changePasswordBG from '@app/assets/login-bg.svg';
 import { useAuth } from '@app/features/authentication/useAuth';
 import { useTranslation } from 'react-i18next';
 

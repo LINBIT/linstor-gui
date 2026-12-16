@@ -1,5 +1,11 @@
 # Changelog
 
+# Unreleased
+
+### Changed
+
+- Smaller download (~1.2 MiB reduction): self-hosted Roboto now ships as a variable woff2 subset, decorative background SVGs are compressed and deduplicated, and OCF resource-agent catalogs load on demand per platform in the DRBD Reactor editor
+
 # 2.7.3 - 2026-12-15
 
 ### Added

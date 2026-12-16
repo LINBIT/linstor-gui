@@ -152,11 +152,9 @@ export default defineConfig(({ mode, command }) => {
       // whole group — apexcharts, every antd component — into the entry.
       // Pages are lazy (routes/), so the bundler's own split is the smaller one.
       sourcemap: false, // Disable sourcemaps in production
-      // One lazy chunk sits between 500 and 560 kB and cannot be split
-      // further: the OCF agent catalog data behind the reactor editor (~540 kB).
-      // Anything else crossing 500 kB should still warn, which fails the build
-      // (warningGate), so the limit only covers that one.
-      chunkSizeWarningLimit: 560,
+      // Every chunk stays under Vite's default 500 kB warning limit (warningGate
+      // fails the build if anything crosses it).
+      chunkSizeWarningLimit: 500,
       cssCodeSplit: true,
       // Vite's default oxc minifier; terser took 95% of the build time.
       rolldownOptions: {

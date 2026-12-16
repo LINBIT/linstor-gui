@@ -9,6 +9,7 @@ import { SearchOutlined } from '@ant-design/icons';
 import { Select } from '@app/components/Select';
 
 import {
+  AGENT_PLATFORMS,
   AGENT_PLATFORM_LABELS,
   AgentPlatform,
   CatalogAgent,
@@ -28,6 +29,8 @@ interface AddAgentModalProps {
   selectedAgent: string;
   onAgentChange: (agent: string) => void;
   agents: CatalogAgent[] | null;
+  loading?: boolean;
+  onPlatformsChange?: (platforms: AgentPlatform[]) => void;
 }
 
 export function AddAgentModal({
@@ -39,6 +42,8 @@ export function AddAgentModal({
   selectedAgent,
   onAgentChange,
   agents,
+  loading = false,
+  onPlatformsChange,
 }: AddAgentModalProps) {
   const { t } = useTranslation();
   const [searchText, setSearchText] = useState('');
@@ -46,14 +51,21 @@ export function AddAgentModal({
   // agents it cannot run.
   const [platforms, setPlatforms] = useState<AgentPlatform[]>(DEFAULT_AGENT_PLATFORMS);
 
-  const platformOptions = useMemo(
-    () =>
-      availablePlatforms(agents ?? []).map((platform) => ({
-        label: AGENT_PLATFORM_LABELS[platform],
-        value: platform,
-      })),
-    [agents],
-  );
+  const handlePlatformsChange = (next: AgentPlatform[]) => {
+    setPlatforms(next);
+    onPlatformsChange?.(next);
+  };
+
+  // When a lazy loader callback is supplied, offer every known platform so the
+  // user can opt into a not-yet-loaded platform (e.g. Windows) and trigger its
+  // fetch; standalone callers with a fixed agents list keep their exact subset.
+  const platformOptions = useMemo(() => {
+    const list = onPlatformsChange ? AGENT_PLATFORMS : availablePlatforms(agents ?? []);
+    return list.map((platform) => ({
+      label: AGENT_PLATFORM_LABELS[platform],
+      value: platform,
+    }));
+  }, [agents, onPlatformsChange]);
 
   const dataSource = useMemo(() => {
     if (!agents) return [];
@@ -160,7 +172,7 @@ export function AddAgentModal({
           mode="multiple"
           allowClear
           value={platforms}
-          onChange={setPlatforms}
+          onChange={handlePlatformsChange}
           options={platformOptions}
           placeholder={t('common:select_platform')}
           aria-label={t('common:filter_platform')}
@@ -169,6 +181,7 @@ export function AddAgentModal({
 
         <Table
           size="small"
+          loading={loading}
           dataSource={dataSource}
           columns={columns}
           rowSelection={rowSelection}

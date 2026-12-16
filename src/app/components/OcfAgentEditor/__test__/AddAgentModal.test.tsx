@@ -109,4 +109,17 @@ describe('AddAgentModal', () => {
     renderModal();
     expect(screen.getByRole('button', { name: /^Add$/ })).toBeDisabled();
   });
+
+  it('offers all platforms and calls onPlatformsChange when a lazy loader is wired', async () => {
+    const onPlatformsChange = vi.fn();
+    // Only Linux is loaded so far, yet Windows must still appear in the picker
+    // so selecting it can trigger the lazy chunk fetch.
+    renderModal({
+      agents: agents.filter((a) => a.platform === 'linux'),
+      onPlatformsChange,
+    });
+
+    await pickPlatform('Windows');
+    expect(onPlatformsChange).toHaveBeenCalledWith(['linux', 'windows']);
+  });
 });

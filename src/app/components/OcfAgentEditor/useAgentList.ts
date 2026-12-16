@@ -4,13 +4,22 @@
 //
 // Author: Liang Li <liang.li@linbit.com>
 
-import { useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { DragEndEvent } from '@dnd-kit/core';
 import { arrayMove } from '@dnd-kit/sortable';
 import type { FormInstance } from 'antd';
 import { message } from 'antd';
 import type { TFunction } from 'i18next';
-import { agentCatalog } from './agentCatalog';
+import {
+  AGENT_PLATFORMS,
+  DEFAULT_AGENT_PLATFORMS,
+  arePlatformsLoaded,
+  buildAgentCatalog,
+  getCachedPlatformAgents,
+  loadPlatformAgents,
+  type AgentPlatform,
+  type CatalogAgent,
+} from './agentCatalog';
 import { agentsToFormValues, findChangedAgent, withChangedParams, type AgentFormValue } from './agentForm';
 import type { OcfAgentWithMetadata, ParamEntry, ParsedOcfAgent, ResourceAgentsByProvider } from './types';
 
@@ -22,10 +31,65 @@ export function useAgentList(form: FormInstance, t: TFunction) {
   // Parsed OCF agents (from start array)
   const [parsedAgents, setParsedAgents] = useState<OcfAgentWithMetadata[]>([]);
 
-  // All available resource agents, Linux and Windows, from the local catalog.
-  // Grouped by provider for metadata lookup; the picker gets the flat list so
-  // it can filter by platform.
-  const [allAgents] = useState<ResourceAgentsByProvider>(agentCatalog);
+  // Resource agent catalogs loaded on demand per platform (defaulting to
+  // DEFAULT_AGENT_PLATFORMS so Linux-only sessions do not fetch Windows data).
+  const [agentList, setAgentList] = useState<CatalogAgent[]>(() => getCachedPlatformAgents());
+  const [catalogLoading, setCatalogLoading] = useState<boolean>(() => !arePlatformsLoaded(DEFAULT_AGENT_PLATFORMS));
+  const requestedPlatformsRef = useRef<Set<AgentPlatform>>(new Set());
+  const mountedRef = useRef(true);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
+
+  const ensurePlatforms = useCallback((platforms: AgentPlatform[]) => {
+    const missing = platforms.filter((p) => !arePlatformsLoaded([p]) || !requestedPlatformsRef.current.has(p));
+    if (missing.length === 0) return;
+    missing.forEach((p) => requestedPlatformsRef.current.add(p));
+
+    if (arePlatformsLoaded(platforms)) {
+      setAgentList(getCachedPlatformAgents());
+      setCatalogLoading(false);
+      return;
+    }
+
+    setCatalogLoading(true);
+    Promise.all(missing.map((p) => loadPlatformAgents(p)))
+      .then(() => {
+        if (!mountedRef.current) return;
+        setAgentList(getCachedPlatformAgents());
+      })
+      .finally(() => {
+        if (mountedRef.current) setCatalogLoading(false);
+      });
+  }, []);
+
+  useEffect(() => {
+    ensurePlatforms(DEFAULT_AGENT_PLATFORMS);
+  }, [ensurePlatforms]);
+
+  const allAgents: ResourceAgentsByProvider = useMemo(() => buildAgentCatalog(agentList), [agentList]);
+
+  // If a loaded TOML references an OCF agent not found in the default platform
+  // catalog (for example a Windows agent opened in a Linux-default build),
+  // fetch the remaining platform catalogs automatically.
+  useEffect(() => {
+    if (catalogLoading || parsedAgents.length === 0) return;
+    const unloaded = AGENT_PLATFORMS.filter((p) => !arePlatformsLoaded([p]));
+    if (unloaded.length === 0) return;
+
+    const hasUnmatchedOcf = parsedAgents.some((entry) => {
+      const ocf = entry.item.is_ocf ? entry.item.ocf_agent : null;
+      if (!ocf || entry.metadata) return false;
+      return !allAgents.providers[ocf.provider]?.some((a) => a.name === ocf.agent_type);
+    });
+    if (hasUnmatchedOcf) {
+      ensurePlatforms(unloaded);
+    }
+  }, [parsedAgents, allAgents, catalogLoading, ensurePlatforms]);
 
   // Expanded agent keys
   const [expandedKeys, setExpandedKeys] = useState<Set<string>>(new Set());
@@ -269,6 +333,9 @@ export function useAgentList(form: FormInstance, t: TFunction) {
     setParsedAgents,
     setNextInstanceId,
     allAgents,
+    agentList,
+    catalogLoading,
+    ensurePlatforms,
     expandedKeys,
     findAgentMetadata,
     handleDragEnd,

@@ -11,7 +11,7 @@ import { Input } from '@app/components/Input';
 import { Button } from '@app/components/Button';
 
 import changePassword from '@app/assets/changepassword.svg';
-import changePasswordBG from '@app/assets/changepassword-bg.svg';
+import changePasswordBG from '@app/assets/login-bg.svg';
 import { useAuth } from '@app/features/authentication/useAuth';
 import { useSettings } from '@app/features/settings/useSettings';
 import { USER_LOCAL_STORAGE_KEY, DEFAULT_ADMIN_USER_NAME } from '@app/const/settings';

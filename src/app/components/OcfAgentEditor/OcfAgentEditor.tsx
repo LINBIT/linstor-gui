@@ -2,7 +2,6 @@ import { useTranslation } from 'react-i18next';
 import type { FormInstance } from 'antd';
 import { Form, message, Typography, Tabs } from 'antd';
 import React, { useImperativeHandle, useState, forwardRef } from 'react';
-import { agentList } from './agentCatalog';
 import { AddAgentModal } from './AddAgentModal';
 import { AddParameterModal } from './AddParameterModal';
 import { AddSystemdModal } from './AddSystemdModal';
@@ -76,7 +75,7 @@ export const OcfAgentEditor = forwardRef<OcfAgentEditorRef, OcfAgentEditorProps>
   const { leftPanelWidth, handleMouseDown } = useSplitPane();
 
   const agents = useAgentList(form, t);
-  const { parsedAgents, setParsedAgents, allAgents } = agents;
+  const { parsedAgents, setParsedAgents, allAgents, agentList, catalogLoading, ensurePlatforms } = agents;
   const params = useAgentParams(parsedAgents, setParsedAgents, allAgents, form, t);
   const doc = useReactorDocument({
     mode,
@@ -249,6 +248,7 @@ export const OcfAgentEditor = forwardRef<OcfAgentEditorRef, OcfAgentEditorProps>
                   rdLoading={rdLoading}
                   parsedAgents={parsedAgents}
                   allAgents={allAgents}
+                  catalogLoading={catalogLoading}
                   findAgentMetadata={agents.findAgentMetadata}
                   expandedKeys={agents.expandedKeys}
                   addedParams={params.addedParams}
@@ -313,6 +313,8 @@ export const OcfAgentEditor = forwardRef<OcfAgentEditorRef, OcfAgentEditorProps>
           selectedAgent={selectedAgent}
           onAgentChange={setSelectedAgent}
           agents={agentList}
+          loading={catalogLoading}
+          onPlatformsChange={ensurePlatforms}
         />
 
         <AddSystemdModal

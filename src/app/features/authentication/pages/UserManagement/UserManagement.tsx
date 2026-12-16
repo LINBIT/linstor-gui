@@ -10,7 +10,7 @@ import PageBasic from '@app/components/PageBasic';
 import { useAuth, useUsers } from '@app/features/authentication/useAuth';
 import { useSettings } from '@app/features/settings/useSettings';
 import { Avatar, Divider, Alert } from '@app/components/ui';
-import bg from '@app/assets/user_bg.svg';
+import bg from '@app/assets/login-bg.svg';
 import { QuestionCircleOutlined } from '@ant-design/icons';
 import { ChangePassword, CreateUser } from '../../components';
 import { settingAPI } from '@app/features/settings';

@@ -12,35 +12,55 @@ import {
   AGENT_PLATFORMS,
   CatalogAgent,
   DEFAULT_AGENT_PLATFORMS,
-  agentCatalog,
   agentKey,
-  agentList,
+  arePlatformsLoaded,
   availablePlatforms,
   filterAgentsByPlatform,
+  getCachedPlatformAgents,
+  loadAgentCatalog,
+  loadPlatformAgents,
 } from '../agentCatalog';
 
 const countOf = (source: { providers: Record<string, readonly unknown[]> }) =>
   Object.values(source.providers).reduce((total, agents) => total + agents.length, 0);
 
 describe('agentCatalog', () => {
-  it('holds both platforms in one catalog', () => {
-    expect(agentList).toHaveLength(countOf(linuxAgents) + countOf(windowsAgents));
-    expect(availablePlatforms()).toEqual(AGENT_PLATFORMS);
+  it('loads Linux and Windows platforms lazily and caches them', async () => {
+    const linux = await loadPlatformAgents('linux');
+    expect(linux).toHaveLength(countOf(linuxAgents));
+    expect(arePlatformsLoaded(['linux'])).toBe(true);
+    expect(getCachedPlatformAgents(['linux'])).toBeDefined();
+
+    // Second call resolves to the cached list instance.
+    await expect(loadPlatformAgents('linux')).resolves.toBe(linux);
+
+    const windows = await loadPlatformAgents('windows');
+    expect(windows).toHaveLength(countOf(windowsAgents));
+    expect(arePlatformsLoaded(AGENT_PLATFORMS)).toBe(true);
   });
 
-  it('tags every agent with its platform and provider', () => {
-    expect(agentList.every((agent) => AGENT_PLATFORMS.includes(agent.platform))).toBe(true);
-    expect(agentList.every((agent) => agent.provider.length > 0)).toBe(true);
+  it('holds both platforms in one catalog', async () => {
+    const { list } = await loadAgentCatalog();
+    expect(list).toHaveLength(countOf(linuxAgents) + countOf(windowsAgents));
+    expect(availablePlatforms(list)).toEqual(AGENT_PLATFORMS);
+  });
 
-    const windows = agentList.filter((agent) => agent.platform === 'windows');
+  it('tags every agent with its platform and provider', async () => {
+    const { list } = await loadAgentCatalog();
+    expect(list.every((agent) => AGENT_PLATFORMS.includes(agent.platform))).toBe(true);
+    expect(list.every((agent) => agent.provider.length > 0)).toBe(true);
+
+    const windows = list.filter((agent) => agent.platform === 'windows');
     expect(windows.map((agent) => agent.name)).toContain('windows_service');
     expect(windows.every((agent) => agent.provider === 'linbit')).toBe(true);
   });
 
-  it('keeps provider lookup resolving to the Linux agent it resolved to before', () => {
+  it('keeps provider lookup resolving to the Linux agent it resolved to before', async () => {
     // An `ocf:linbit:drbd` line carries no platform, so merging the Windows
-    // agents in must not change what that line resolves to.
-    const linbit = agentCatalog.providers.linbit;
+    // agents in must not change what that line resolves to — even if requested
+    // in reverse order.
+    const { catalog } = await loadAgentCatalog(['windows', 'linux']);
+    const linbit = catalog.providers.linbit;
     const drbd = linbit.find((agent) => agent.name === 'drbd');
     expect(drbd?.platform).toBe('linux');
 
@@ -48,14 +68,16 @@ describe('agentCatalog', () => {
     expect(linbit.find((agent) => agent.name === 'windows_service')?.platform).toBe('windows');
   });
 
-  it('groups by provider without losing anyone', () => {
-    const grouped = Object.values(agentCatalog.providers).reduce((total, agents) => total + agents.length, 0);
-    expect(grouped).toBe(agentList.length);
-    expect(Object.keys(agentCatalog.providers).sort()).toEqual(['heartbeat', 'linbit', 'pacemaker']);
+  it('groups by provider without losing anyone', async () => {
+    const { list, catalog } = await loadAgentCatalog();
+    const grouped = Object.values(catalog.providers).reduce((total, agents) => total + agents.length, 0);
+    expect(grouped).toBe(list.length);
+    expect(Object.keys(catalog.providers).sort()).toEqual(['heartbeat', 'linbit', 'pacemaker']);
   });
 
-  it('gives every entry a key that survives a cross-platform name clash', () => {
-    const keys = agentList.map(agentKey);
+  it('gives every entry a key that survives a cross-platform name clash', async () => {
+    const { list } = await loadAgentCatalog();
+    const keys = list.map(agentKey);
     expect(new Set(keys).size).toBe(keys.length);
   });
 });

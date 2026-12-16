@@ -35,6 +35,7 @@ interface ServicesPaneProps {
   rdLoading: boolean;
   parsedAgents: OcfAgentWithMetadata[];
   allAgents: ResourceAgentsByProvider;
+  catalogLoading?: boolean;
   findAgentMetadata: (agent: ParsedOcfAgent) => ResourceAgent | null;
   expandedKeys: Set<string>;
   addedParams: Map<number, Set<string>>;
@@ -60,6 +61,7 @@ export const ServicesPane = ({
   rdLoading,
   parsedAgents,
   allAgents,
+  catalogLoading = false,
   findAgentMetadata,
   expandedKeys,
   addedParams,
@@ -165,7 +167,7 @@ export const ServicesPane = ({
 
                 const metadata = agentWithMeta.metadata || matchedMetadata;
 
-                const isLoadingMetadata = item.is_ocf && !metadata && !allAgents;
+                const isLoadingMetadata = item.is_ocf && !metadata && (catalogLoading || !allAgents);
 
                 // Use instanceId for stable ID
 

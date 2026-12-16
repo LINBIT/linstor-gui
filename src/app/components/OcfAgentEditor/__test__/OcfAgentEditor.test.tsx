@@ -520,4 +520,22 @@ describe('OcfAgentEditor', () => {
       expect(onSave).not.toHaveBeenCalled();
     });
   });
+
+  it('loads the Windows catalog on demand when a TOML contains a Windows agent', async () => {
+    const winToml = `[[promoter]]
+[promoter.resources.r1]
+start = [
+  "ocf:linbit:windows_service svc name=Spooler",
+]
+`;
+    const { container } = renderEditor({ tomlContent: winToml });
+    const [item] = await waitForItems(container, 1);
+    expand(item);
+
+    // Wait for the lazy Windows catalog to resolve windows_service metadata
+    // (exposing its "Add Parameter" button and parameter descriptions).
+    await waitFor(() => {
+      expect(within(item).getByRole('button', { name: /Add Parameter/ })).toBeInTheDocument();
+    });
+  });
 });

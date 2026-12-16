@@ -9,13 +9,12 @@
  *
  * Two sources, one catalog: `all_agents.ts` is generated from the upstream
  * ClusterLabs/LINBIT agents (Linux), `windows_agents.ts` describes the WinDRBD
- * agents. A DRBD Reactor `start` entry is written as `ocf:<provider>:<type>`
- * either way — the platform is not part of that line, so it exists here only
- * to describe and filter what is on offer.
+ * agents. Both are loaded on demand per platform so the ~430 kB Linux catalog
+ * does not sit inside the editor bundle and Linux-only sessions never fetch
+ * Windows metadata. A DRBD Reactor `start` entry is written as
+ * `ocf:<provider>:<type>` either way — the platform is not part of that line,
+ * so it exists here only to describe and filter what is on offer.
  */
-
-import { allAgents as linuxAgents } from './all_agents';
-import { windowsAgents } from './windows_agents';
 
 export type AgentPlatform = 'linux' | 'windows';
 
@@ -82,22 +81,61 @@ const tag = (source: RawSource, platform: AgentPlatform): CatalogAgent[] =>
     agents.map((agent) => ({ ...agent, platform, provider })),
   );
 
-/**
- * Every agent, flat. Linux first: an `ocf:<provider>:<type>` line carries no
- * platform, so a lookup by provider+name has to keep resolving to what it
- * resolved to before Windows agents joined the catalog.
- */
-export const agentList: CatalogAgent[] = [
-  ...tag(linuxAgents as unknown as RawSource, 'linux'),
-  ...tag(windowsAgents as unknown as RawSource, 'windows'),
-];
+const platformCache = new Map<AgentPlatform, CatalogAgent[]>();
+const inflightLoads = new Map<AgentPlatform, Promise<CatalogAgent[]>>();
 
-/** The same agents grouped by provider, which is how metadata is looked up. */
-export const agentCatalog: AgentsByProvider = {
-  providers: agentList.reduce<Record<string, CatalogAgent[]>>((providers, agent) => {
+/** Load and cache a single platform's OCF agent catalog on demand. */
+export const loadPlatformAgents = (platform: AgentPlatform): Promise<CatalogAgent[]> => {
+  const cached = platformCache.get(platform);
+  if (cached) return Promise.resolve(cached);
+
+  const inflight = inflightLoads.get(platform);
+  if (inflight) return inflight;
+
+  const load = (
+    platform === 'linux'
+      ? import('./all_agents').then((m) => tag(m.allAgents as unknown as RawSource, 'linux'))
+      : import('./windows_agents').then((m) => tag(m.windowsAgents as unknown as RawSource, 'windows'))
+  )
+    .then((agents) => {
+      platformCache.set(platform, agents);
+      return agents;
+    })
+    .finally(() => {
+      inflightLoads.delete(platform);
+    });
+
+  inflightLoads.set(platform, load);
+  return load;
+};
+
+/**
+ * Group agents by provider, preserving input order. When combined in
+ * AGENT_PLATFORMS order (Linux first), an `ocf:<provider>:<type>` lookup
+ * keeps resolving to the Linux agent before any Windows entry of the same name.
+ */
+export const buildAgentCatalog = (agents: CatalogAgent[]): AgentsByProvider => ({
+  providers: agents.reduce<Record<string, CatalogAgent[]>>((providers, agent) => {
     (providers[agent.provider] ??= []).push(agent);
     return providers;
   }, {}),
+});
+
+/** Synchronous snapshot of whichever platforms have already been loaded, in AGENT_PLATFORMS order. */
+export const getCachedPlatformAgents = (platforms: AgentPlatform[] = AGENT_PLATFORMS): CatalogAgent[] =>
+  AGENT_PLATFORMS.filter((p) => platforms.includes(p)).flatMap((p) => platformCache.get(p) ?? []);
+
+/** Whether every platform in the list is already in the local cache. */
+export const arePlatformsLoaded = (platforms: AgentPlatform[]): boolean => platforms.every((p) => platformCache.has(p));
+
+/** Load the requested platforms in parallel and return both flat list and provider map, Linux first. */
+export const loadAgentCatalog = async (
+  platforms: AgentPlatform[] = AGENT_PLATFORMS,
+): Promise<{ list: CatalogAgent[]; catalog: AgentsByProvider }> => {
+  const ordered = AGENT_PLATFORMS.filter((p) => platforms.includes(p));
+  const chunks = await Promise.all(ordered.map((p) => loadPlatformAgents(p)));
+  const list = chunks.flat();
+  return { list, catalog: buildAgentCatalog(list) };
 };
 
 /** Stable identity of a catalog entry — provider and name alone are not unique
@@ -112,5 +150,5 @@ export const filterAgentsByPlatform = (agents: CatalogAgent[], platforms: AgentP
   agents.filter((agent) => platforms.includes(agent.platform));
 
 /** Which platforms actually occur in the catalog, in AGENT_PLATFORMS order. */
-export const availablePlatforms = (agents: CatalogAgent[] = agentList): AgentPlatform[] =>
+export const availablePlatforms = (agents: CatalogAgent[]): AgentPlatform[] =>
   AGENT_PLATFORMS.filter((platform) => agents.some((agent) => agent.platform === platform));
