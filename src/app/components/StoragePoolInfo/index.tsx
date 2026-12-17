@@ -4,7 +4,8 @@
 //
 // Author: Liang Li <liang.li@linbit.com>
 
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useId, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Skeleton } from 'antd';
 import './index.css';
 import { useWindowSize, useThemeMode } from '@app/hooks';
@@ -14,6 +15,7 @@ import { computeChartLayout } from './chartLayout';
 import { useStoragePoolChartData } from './useStoragePoolChartData';
 import { useContainerWidth, useNodeHover } from './useNodeHover';
 import { OverviewHeader } from './OverviewHeader';
+import { NodeFocusTargets } from './NodeFocusTargets';
 import { NodeTooltip } from './NodeTooltip';
 import { ChartLegend } from './ChartLegend';
 import { StoragePoolBarChart } from './StoragePoolBarChart';
@@ -35,6 +37,8 @@ export const StoragePoolInfoSkeleton: React.FC = () => {
 };
 
 export const StoragePoolInfo: React.FC = () => {
+  const { t } = useTranslation();
+  const hintId = useId();
   const { mode } = useThemeMode();
   const { height } = useWindowSize();
   const chartContainerRef = useRef<HTMLDivElement | null>(null);
@@ -55,10 +59,11 @@ export const StoragePoolInfo: React.FC = () => {
     [chartData.categories, chartData.series, chartWidth, chartHeight],
   );
 
-  const { hoveredNode, clearHoveredNodeTimer, scheduleHoveredNodeClear, handleChartContainerMouseMove } = useNodeHover({
-    containerRef: chartContainerRef,
-    nodeRegions: layout.nodeRegions,
-  });
+  const { hoveredNode, showNode, clearHoveredNodeTimer, scheduleHoveredNodeClear, handleChartContainerMouseMove } =
+    useNodeHover({
+      containerRef: chartContainerRef,
+      nodeRegions: layout.nodeRegions,
+    });
 
   const hoveredChartItem = hoveredChartItemOf(chartData.series, highlightedSeriesIndexes);
   const hoveredNodeDetails = hoveredNode ? chartData.nodeSummaries[hoveredNode.name] || [] : [];
@@ -82,6 +87,9 @@ export const StoragePoolInfo: React.FC = () => {
             isBottomLegendHover ? ' is-legend-hovering' : ''
           }`}
           ref={chartContainerRef}
+          role="group"
+          aria-label={t('common:storage_pool_overview')}
+          aria-describedby={nodeCount > 0 ? hintId : undefined}
           onMouseMove={handleChartContainerMouseMove}
           onMouseLeave={scheduleHoveredNodeClear}
         >
@@ -105,6 +113,17 @@ export const StoragePoolInfo: React.FC = () => {
               }}
             />
           )}
+          {nodeCount > 0 && (
+            <span id={hintId} hidden>
+              {t('common:storage_pool_chart_hint')}
+            </span>
+          )}
+          <NodeFocusTargets
+            nodeRegions={layout.nodeRegions}
+            nodeSummaries={chartData.nodeSummaries}
+            onNodeFocus={showNode}
+            onNodeBlur={scheduleHoveredNodeClear}
+          />
           <div style={{ height: chartHeight, width: nodeCount >= 5 ? chartWidth : '100%' }}>
             <StoragePoolBarChart
               categories={chartData.categories}

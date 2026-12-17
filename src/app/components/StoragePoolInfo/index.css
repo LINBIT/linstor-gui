@@ -94,6 +94,18 @@
   overflow: hidden;
 }
 
+.storage-pool-chart .storage-pool-node-focus {
+  position: absolute;
+  border-radius: 8px;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.storage-pool-chart .storage-pool-node-focus:focus-visible {
+  outline: 2px solid var(--brand-accent);
+  outline-offset: -2px;
+}
+
 .storage-pool-chart .storage-pool-node-tooltip {
   width: 100%;
   background: color-mix(in srgb, var(--bg-page) 92%, transparent);

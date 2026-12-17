@@ -125,3 +125,20 @@ test('hovering a bar segment shows the floating segment tooltip', async ({ page 
   await expect(segmentTooltip(page)).toContainText('Free:');
   expect(await marked(page, 'storage-pool-hovered-segment')).toEqual([0]);
 });
+
+test('the arrow keys move between the nodes, which read out their figures', async ({ page }) => {
+  const nodes = chart(page).getByRole('img', { name: /^node0\d;/ });
+  await expect(nodes).toHaveCount(3);
+
+  await nodes.first().focus();
+  await expect(tooltip(page)).toBeVisible();
+  await expect(xLabels(page).nth(0)).toHaveClass(/storage-pool-hovered-xaxis-label/);
+
+  await page.keyboard.press('ArrowRight');
+  await expect(nodes.nth(1)).toBeFocused();
+  await expect(nodes.nth(1)).toHaveAccessibleName(/ used, .* free/);
+  await expect(xLabels(page).nth(1)).toHaveClass(/storage-pool-hovered-xaxis-label/);
+
+  await page.keyboard.press('Tab');
+  await expect(tooltip(page)).toHaveCount(0);
+});

@@ -84,7 +84,8 @@ export const StoragePoolBarChart: React.FC<StoragePoolBarChartProps> = ({
 
   return (
     <div className="storage-pool-visx-wrapper relative" style={{ width, height }}>
-      <svg width={width} height={height} className="block overflow-visible">
+      {/* Read out per node by NodeFocusTargets. */}
+      <svg width={width} height={height} className="block overflow-visible" aria-hidden="true">
         <Group left={CHART_MARGIN.left} top={CHART_MARGIN.top}>
           <rect
             data-testid="storage-pool-plot-area"

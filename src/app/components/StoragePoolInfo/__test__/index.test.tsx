@@ -5,7 +5,7 @@
 // Author: Liang Li <liang.li@linbit.com>
 
 import React from 'react';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { StoragePoolInfo, StoragePoolInfoSkeleton } from '../index';
@@ -19,7 +19,8 @@ vi.mock('@app/features/storagePool', () => ({
 // Mock react-i18next
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
-    t: (key: string) => {
+    t: (key: string, values?: Record<string, string>) => {
+      if (values?.used) return `${values.name}: ${values.used} used, ${values.free} free`;
       const translations: Record<string, string> = {
         'common:storage_pool_overview': 'Storage Pool Overview',
       };
@@ -379,6 +380,52 @@ describe('StoragePoolInfo', () => {
       const firstMetric = nodeTooltip.querySelector('.storage-pool-node-tooltip-metric') as HTMLElement;
       fireEvent.mouseEnter(firstMetric);
       expect(container.querySelectorAll('.storage-pool-hovered-series-segment')).toHaveLength(1);
+    });
+  });
+
+  describe('keyboard and screen reader', () => {
+    const targets = () => screen.getAllByRole('img').filter((el) => el.classList.contains('storage-pool-node-focus'));
+
+    it('names the chart and reads out the figures of each node', async () => {
+      mockGetStoragePool.mockResolvedValue(mockStoragePoolData);
+      const { container } = renderWithQueryClient(<StoragePoolInfo />);
+      await loadedSeries();
+
+      expect(screen.getByRole('group', { name: 'Storage Pool Overview' })).toHaveAccessibleDescription(
+        'common:storage_pool_chart_hint',
+      );
+      expect(targets().map((el) => el.getAttribute('aria-label'))).toEqual([
+        'node2; pool1: 900000000 B used, 600000000 B free; pool2: 1300000000 B used, 500000000 B free; common:storage_pool_node_total: 2200000000 B used, 1100000000 B free',
+        'node1; pool1: 600000000 B used, 400000000 B free; pool2: 1200000000 B used, 800000000 B free; common:storage_pool_node_total: 1800000000 B used, 1200000000 B free',
+      ]);
+      expect(container.querySelector('.storage-pool-chart svg')).toHaveAttribute('aria-hidden', 'true');
+    });
+
+    it('is one tab stop, moves between nodes with the arrow keys, and shows the focused node', async () => {
+      mockGetStoragePool.mockResolvedValue(mockStoragePoolData);
+      const { container } = renderWithQueryClient(<StoragePoolInfo />);
+      await loadedSeries();
+      const [first, second] = targets();
+      const labels = screen.getAllByTestId('storage-pool-xaxis-label');
+      expect([first.tabIndex, second.tabIndex]).toEqual([0, -1]);
+
+      act(() => first.focus());
+      expect(container.querySelector('.storage-pool-node-tooltip')).toBeInTheDocument();
+      expect(labels[0]).toHaveClass('storage-pool-hovered-xaxis-label');
+
+      fireEvent.keyDown(first, { key: 'ArrowRight' });
+      expect(second).toHaveFocus();
+      expect([first.tabIndex, second.tabIndex]).toEqual([-1, 0]);
+      expect(labels[1]).toHaveClass('storage-pool-hovered-xaxis-label');
+
+      // Stays on the last node.
+      fireEvent.keyDown(second, { key: 'ArrowRight' });
+      expect(second).toHaveFocus();
+      fireEvent.keyDown(second, { key: 'Home' });
+      expect(first).toHaveFocus();
+
+      act(() => first.blur());
+      await waitFor(() => expect(container.querySelector('.storage-pool-node-tooltip')).not.toBeInTheDocument());
     });
   });
 

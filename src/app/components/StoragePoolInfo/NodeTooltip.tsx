@@ -32,6 +32,8 @@ export const NodeTooltip = ({
 }: NodeTooltipProps) => (
   <div
     className="storage-pool-node-overlay"
+    // The focused node already reads these figures out.
+    aria-hidden="true"
     style={{
       left: hoveredNode.left,
       top: hoveredNode.top,

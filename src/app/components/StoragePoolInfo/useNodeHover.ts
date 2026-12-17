@@ -81,6 +81,15 @@ export const useNodeHover = ({ containerRef, nodeRegions }: NodeHoverInput) => {
 
   useEffect(() => clearHoveredNodeTimer, [clearHoveredNodeTimer]);
 
+  /** Shows a node as hovered when the keyboard focus is on it. */
+  const showNode = useCallback(
+    (name: string) => {
+      clearHoveredNodeTimer();
+      setHoveredNodeName(name);
+    },
+    [clearHoveredNodeTimer],
+  );
+
   const handleChartContainerMouseMove = (event: React.MouseEvent<HTMLDivElement>) => {
     if ((event.target as HTMLElement | null)?.closest('.storage-pool-node-tooltip')) {
       clearHoveredNodeTimer();
@@ -105,8 +114,7 @@ export const useNodeHover = ({ containerRef, nodeRegions }: NodeHoverInput) => {
     );
 
     if (nextHoveredNode) {
-      clearHoveredNodeTimer();
-      setHoveredNodeName(nextHoveredNode.name);
+      showNode(nextHoveredNode.name);
       return;
     }
 
@@ -119,6 +127,7 @@ export const useNodeHover = ({ containerRef, nodeRegions }: NodeHoverInput) => {
 
   return {
     hoveredNode,
+    showNode,
     clearHoveredNodeTimer,
     scheduleHoveredNodeClear,
     handleChartContainerMouseMove,

@@ -12,6 +12,7 @@
 - Node detail staying outdated after the connection to the controller was interrupted
 - DRBD Reactor editor endlessly retrying an agent catalog that fails to download; it now shows an error with a retry
 - Cron editor showing English text in every language
+- Storage Pool Overview chart not usable with the keyboard or a screen reader
 
 # 2.7.3 - 2026-12-15
 
