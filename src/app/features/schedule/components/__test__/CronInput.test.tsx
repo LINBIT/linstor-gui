@@ -5,7 +5,10 @@
 // Author: Liang Li <liang.li@linbit.com>
 
 import { describe, it, expect, vi } from 'vitest';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import i18n from 'i18next';
+
+import { changeLanguage } from '../../../../../translations/loaders';
 
 import CronInput from '../CronInput';
 
@@ -96,7 +99,7 @@ describe('CronInput', () => {
 
     // Preset updates the expression and keeps OK enabled.
     fireEvent.click(screen.getByRole('button', { name: 'Weekly (Sun)' }));
-    const editorInput = screen.getByLabelText('Cron Expression Editor') as HTMLInputElement;
+    const editorInput = screen.getByLabelText('Cron Expression') as HTMLInputElement;
     expect(editorInput).toHaveValue('0 0 * * 0');
 
     // Reset sets back to every-minute wildcard.
@@ -122,7 +125,7 @@ describe('CronInput', () => {
     await screen.findByText('Cron Editor');
 
     const pickPeriod = async (label: string) => {
-      const periodSelect = screen.getByLabelText('Period');
+      const periodSelect = screen.getByLabelText('Repeat');
       fireEvent.mouseDown(periodSelect);
       const option = await waitFor(() => {
         const el = document.querySelector(`.ant-select-item-option[title="${label}"]`);
@@ -132,18 +135,18 @@ describe('CronInput', () => {
       fireEvent.click(option);
     };
 
-    const editorInput = screen.getByLabelText('Cron Expression Editor') as HTMLInputElement;
+    const editorInput = screen.getByLabelText('Cron Expression') as HTMLInputElement;
 
-    await pickPeriod('month');
+    await pickPeriod('Monthly');
     expect(editorInput).toHaveValue('0 0 1 * *');
 
-    await pickPeriod('year');
+    await pickPeriod('Yearly');
     expect(editorInput).toHaveValue('0 0 1 1 *');
 
-    await pickPeriod('hour');
+    await pickPeriod('Hourly');
     expect(editorInput).toHaveValue('0 * * * *');
 
-    await pickPeriod('minute');
+    await pickPeriod('Every minute');
     expect(editorInput).toHaveValue('* * * * *');
   });
 
@@ -155,7 +158,7 @@ describe('CronInput', () => {
 
     // Choose Weekly (Sun): period switches to week and Days of week selector appears.
     fireEvent.click(screen.getByRole('button', { name: 'Weekly (Sun)' }));
-    const editorInput = screen.getByLabelText('Cron Expression Editor') as HTMLInputElement;
+    const editorInput = screen.getByLabelText('Cron Expression') as HTMLInputElement;
     expect(editorInput).toHaveValue('0 0 * * 0');
     const weekdaySelect = screen.getByLabelText('Days of week');
     expect(weekdaySelect).toBeInTheDocument();
@@ -211,14 +214,14 @@ describe('CronInput', () => {
     // Open modal and type invalid text -> visual selectors disable so they cannot overwrite user input.
     fireEvent.click(screen.getByRole('button', { name: 'Open Cron Editor' }));
     await screen.findByText('Cron Editor');
-    const editorInput = screen.getByLabelText('Cron Expression Editor') as HTMLInputElement;
+    const editorInput = screen.getByLabelText('Cron Expression') as HTMLInputElement;
     fireEvent.change(editorInput, { target: { value: '99 * * * *' } });
-    expect(screen.getByLabelText('Period')).toBeDisabled();
+    expect(screen.getByLabelText('Repeat')).toBeDisabled();
     expect(screen.getByRole('button', { name: 'OK' })).toBeDisabled();
 
     // Typing @hourly re-enables selectors and commits expanded 5-field cron on OK.
     fireEvent.change(editorInput, { target: { value: '@hourly' } });
-    expect(screen.getByLabelText('Period')).not.toBeDisabled();
+    expect(screen.getByLabelText('Repeat')).not.toBeDisabled();
     fireEvent.click(screen.getByRole('button', { name: 'OK' }));
     expect(onChange).toHaveBeenLastCalledWith('0 * * * *');
   });
@@ -229,7 +232,7 @@ describe('CronInput', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Open Cron Editor' }));
     await screen.findByText('Cron Editor');
 
-    const editorInput = screen.getByLabelText('Cron Expression Editor') as HTMLInputElement;
+    const editorInput = screen.getByLabelText('Cron Expression') as HTMLInputElement;
     const monthsSelect = screen.getByLabelText('Months');
     fireEvent.mouseDown(monthsSelect);
 
@@ -253,7 +256,7 @@ describe('CronInput', () => {
     expect(screen.getByRole('alert')).toBeInTheDocument();
 
     // Selectors remain enabled so the user can change the month back without manual typing.
-    expect(screen.getByLabelText('Period')).not.toBeDisabled();
+    expect(screen.getByLabelText('Repeat')).not.toBeDisabled();
     expect(screen.getByLabelText('Months')).not.toBeDisabled();
     expect(screen.getByLabelText('Days of month')).not.toBeDisabled();
 
@@ -267,5 +270,51 @@ describe('CronInput', () => {
 
     expect(editorInput).toHaveValue('0 0 31 2,3 *');
     expect(screen.getByRole('button', { name: 'OK' })).not.toBeDisabled();
+  });
+
+  it('explains what is wrong with the expression', async () => {
+    render(<CronInput value="0 0 * * *" />);
+    fireEvent.click(screen.getByRole('button', { name: 'Open Cron Editor' }));
+    await screen.findByText('Cron Editor');
+    const editorInput = screen.getByLabelText('Cron Expression');
+
+    fireEvent.change(editorInput, { target: { value: '99 * * * *' } });
+    expect(screen.getByText('99 is out of range (0–59).')).toBeInTheDocument();
+    fireEvent.change(editorInput, { target: { value: '* * *' } });
+    expect(screen.getByText('A cron expression has 5 fields, but this one has 3.')).toBeInTheDocument();
+    fireEvent.change(editorInput, { target: { value: '' } });
+    expect(screen.getByText('The cron expression is empty.')).toBeInTheDocument();
+  });
+
+  it('follows the selected language, including month, weekday and run dates', async () => {
+    await changeLanguage(i18n, 'de');
+    try {
+      render(<CronInput value="0 0 1 3 1" />);
+      fireEvent.click(screen.getByRole('button', { name: 'Cron-Editor öffnen' }));
+      await screen.findByText('Cron-Editor');
+
+      const modal = document.querySelector('.ant-modal') as HTMLElement;
+      for (const text of ['Wiederholen', 'Jährlich', 'Monate', 'Wochentage', 'Zurücksetzen']) {
+        expect(within(modal).getAllByText(text).length, text).toBeGreaterThan(0);
+      }
+      // The selected names are collapsed without a layout, so read them in the lists.
+      for (const [select, option] of [
+        ['Monate', 'März'],
+        ['Wochentage', 'Montag'],
+      ]) {
+        fireEvent.mouseDown(screen.getByLabelText(select));
+        await waitFor(() =>
+          expect(document.querySelector(`.ant-select-item-option-selected[title="${option}"]`)).not.toBeNull(),
+        );
+      }
+      const runs = Array.from(modal.querySelectorAll('pre')).map((el) => el.textContent);
+      expect(runs).toHaveLength(5);
+      runs.forEach((run) => expect(run).toMatch(/ März \d{4} um 00:00:00 /));
+
+      fireEvent.change(screen.getByLabelText('Cron-Ausdruck'), { target: { value: '0 0 31 2 *' } });
+      expect(screen.getByText('Dieser Ausdruck wird nie ausgeführt: Das Datum existiert nicht.')).toBeInTheDocument();
+    } finally {
+      await changeLanguage(i18n, 'en');
+    }
   });
 });

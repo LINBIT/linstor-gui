@@ -10,7 +10,7 @@ import {
   cronToVisualState,
   getNextCronRuns,
   parseCronExpression,
-  validateCronExpression,
+  isValidCronExpression,
   visualStateToCron,
 } from '../cronExpression';
 
@@ -103,15 +103,17 @@ describe('cronExpression', () => {
     });
 
     it('rejects impossible calendar dates like Feb 31', () => {
-      expect(() => getNextCronRuns('0 0 31 2 *', 1, new Date(2026, 0, 1))).toThrow(/8 years/);
-      expect(validateCronExpression('0 0 31 2 *')).toBe('Invalid cron expression. Please check the format.');
+      expect(() => getNextCronRuns('0 0 31 2 *', 1, new Date(2026, 0, 1))).toThrow(
+        expect.objectContaining({ code: 'never_runs' }),
+      );
+      expect(isValidCronExpression('0 0 31 2 *')).toBe(false);
     });
 
-    it('allows empty input in validateCronExpression', () => {
-      expect(validateCronExpression('')).toBeNull();
-      expect(validateCronExpression('   ')).toBeNull();
-      expect(validateCronExpression('*/5 * * * *')).toBeNull();
-      expect(validateCronExpression('not a cron')).toBe('Invalid cron expression. Please check the format.');
+    it('allows empty input in isValidCronExpression', () => {
+      expect(isValidCronExpression('')).toBe(true);
+      expect(isValidCronExpression('   ')).toBe(true);
+      expect(isValidCronExpression('*/5 * * * *')).toBe(true);
+      expect(isValidCronExpression('not a cron')).toBe(false);
     });
   });
 

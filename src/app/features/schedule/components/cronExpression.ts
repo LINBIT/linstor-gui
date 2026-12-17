@@ -19,6 +19,27 @@ export interface ParsedCron {
   dowWildcard: boolean;
 }
 
+/** What is wrong with an expression; the UI has a text for each code. */
+export type CronErrorCode =
+  | 'empty'
+  | 'field_count'
+  | 'invalid_value'
+  | 'out_of_range'
+  | 'invalid_syntax'
+  | 'invalid_step'
+  | 'reversed_range'
+  | 'never_runs';
+
+export class CronExpressionError extends Error {
+  constructor(
+    readonly code: CronErrorCode,
+    readonly params: Record<string, string | number> = {},
+  ) {
+    super(`Invalid cron expression: ${code} ${JSON.stringify(params)}`);
+    this.name = 'CronExpressionError';
+  }
+}
+
 export type CronPeriod = 'year' | 'month' | 'week' | 'day' | 'hour' | 'minute';
 
 export interface CronVisualState {
@@ -81,11 +102,11 @@ function parseAtom(
   } else if (INTEGER_RE.test(raw)) {
     value = Number(raw);
   } else {
-    throw new Error(`Invalid cron value: "${raw}"`);
+    throw new CronExpressionError('invalid_value', { value: raw });
   }
 
   if (value < min || value > max) {
-    throw new Error(`Cron value ${value} out of range [${min}, ${max}]`);
+    throw new CronExpressionError('out_of_range', { value, min, max });
   }
 
   return normalize ? normalize(value) : value;
@@ -99,7 +120,7 @@ function parseField(
   normalize?: (v: number) => number,
 ): Set<number> {
   if (!field) {
-    throw new Error('Empty cron field');
+    throw new CronExpressionError('invalid_syntax', { part: field });
   }
 
   const values = new Set<number>();
@@ -107,23 +128,23 @@ function parseField(
 
   for (const part of parts) {
     if (!part) {
-      throw new Error(`Invalid cron list syntax in "${field}"`);
+      throw new CronExpressionError('invalid_syntax', { part: field });
     }
 
     const slashParts = part.split('/');
     if (slashParts.length > 2) {
-      throw new Error(`Invalid step syntax in "${part}"`);
+      throw new CronExpressionError('invalid_syntax', { part });
     }
 
     const [rangePart, stepPart] = slashParts;
     let step = 1;
     if (stepPart !== undefined) {
       if (!INTEGER_RE.test(stepPart)) {
-        throw new Error(`Invalid step value "${stepPart}"`);
+        throw new CronExpressionError('invalid_step', { part });
       }
       step = Number(stepPart);
       if (step < 1) {
-        throw new Error(`Step must be >= 1 in "${part}"`);
+        throw new CronExpressionError('invalid_step', { part });
       }
     }
 
@@ -136,7 +157,7 @@ function parseField(
 
     const dashParts = rangePart.split('-');
     if (dashParts.length > 2) {
-      throw new Error(`Invalid range syntax in "${part}"`);
+      throw new CronExpressionError('invalid_syntax', { part });
     }
 
     if (dashParts.length === 1) {
@@ -154,7 +175,7 @@ function parseField(
     const start = parseAtom(dashParts[0], min, max, names);
     const end = parseAtom(dashParts[1], min, max, names);
     if (start > end) {
-      throw new Error(`Invalid range ${start}-${end} in "${part}"`);
+      throw new CronExpressionError('reversed_range', { part });
     }
     for (let v = start; v <= end; v += step) {
       values.add(normalize ? normalize(v) : v);
@@ -162,7 +183,7 @@ function parseField(
   }
 
   if (values.size === 0) {
-    throw new Error(`Cron field "${field}" matched no values`);
+    throw new CronExpressionError('invalid_syntax', { part: field });
   }
 
   return values;
@@ -179,12 +200,12 @@ export function expandCronExpression(expression: string): string {
 export function parseCronExpression(expression: string): ParsedCron {
   const expanded = expandCronExpression(expression);
   if (!expanded) {
-    throw new Error('Cron expression cannot be empty');
+    throw new CronExpressionError('empty');
   }
 
   const fields = expanded.split(/\s+/);
   if (fields.length !== 5) {
-    throw new Error(`Expected 5 cron fields, got ${fields.length}`);
+    throw new CronExpressionError('field_count', { found: fields.length });
   }
 
   const [minField, hourField, domField, monthField, dowField] = fields;
@@ -228,7 +249,7 @@ export function getNextCronRuns(expression: string, count = 5, from: Date = new 
 
   while (results.length < count) {
     if (cursor.getFullYear() > maxYear) {
-      throw new Error('No matching execution time found within 8 years');
+      throw new CronExpressionError('never_runs');
     }
 
     const month = cursor.getMonth() + 1;
@@ -262,17 +283,17 @@ export function getNextCronRuns(expression: string, count = 5, from: Date = new 
   return results;
 }
 
-/** Validate a cron expression; returns an error message or null when valid (empty is allowed). */
-export function validateCronExpression(expression: string): string | null {
+/** Whether an expression can be used as it is. An empty one can: the form decides whether a value is required. */
+export function isValidCronExpression(expression: string): boolean {
   if (!expression.trim()) {
-    return null;
+    return true;
   }
 
   try {
     getNextCronRuns(expression, 1);
-    return null;
+    return true;
   } catch {
-    return 'Invalid cron expression. Please check the format.';
+    return false;
   }
 }
 
