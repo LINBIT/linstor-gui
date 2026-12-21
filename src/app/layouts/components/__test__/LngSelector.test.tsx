@@ -24,9 +24,9 @@ describe('LngSelector', () => {
   });
 
   it('switches the language, the short label and the stored key from the menu', async () => {
-    const { container } = render(<LngSelector />);
+    render(<LngSelector />);
 
-    fireEvent.click(container.querySelector('.ant-dropdown-link') as HTMLElement);
+    fireEvent.click(screen.getByRole('button', { name: 'Language' }));
     fireEvent.click(await screen.findByText('Deutsch (German)'));
 
     expect(screen.getByText('DE')).toBeInTheDocument();

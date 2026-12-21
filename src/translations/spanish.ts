@@ -312,6 +312,7 @@ const es = {
     gross_size: 'Tamaño bruto',
     retry: 'Reintentar',
     faulty_resources: 'Recursos con fallos',
+    language: 'Idioma',
     continue: 'Continuar',
     value: 'Valor',
     property_name: 'Nombre de la propiedad',

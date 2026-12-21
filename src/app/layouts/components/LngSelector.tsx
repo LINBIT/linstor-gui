@@ -25,7 +25,7 @@ const items = [
 
 const LngSelector: React.FC = () => {
   const [selected, setSelected] = useState('EN');
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
 
   useEffect(() => {
     const savedLangKey = localStorage.getItem('selectedLanguageKey');
@@ -52,9 +52,14 @@ const LngSelector: React.FC = () => {
 
   return (
     <Dropdown menu={{ items: menuItems }} trigger={['click']}>
-      <span className="ant-dropdown-link" onClick={(e) => e.preventDefault()}>
+      <button
+        type="button"
+        className="ant-dropdown-link border-0 bg-transparent p-0"
+        aria-label={t('common:language')}
+        aria-haspopup="menu"
+      >
         <span className="w-[24px] h-[24px] flex items-center justify-center text-lg">{selected}</span> <DownOutlined />
-      </span>
+      </button>
     </Dropdown>
   );
 };

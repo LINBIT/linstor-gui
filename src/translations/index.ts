@@ -11,7 +11,6 @@ import de from './german';
 import ja from './japanese';
 import tr from './turkish';
 import es from './spanish';
-import ru from './russian';
 
 // based on English version
 const translations = {
@@ -22,7 +21,6 @@ const translations = {
   ja,
   fr,
   es,
-  ru,
 };
 
 export default translations;

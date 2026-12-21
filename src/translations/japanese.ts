@@ -311,6 +311,7 @@ const ja = {
     gross_size: '総サイズ',
     retry: '再試行',
     faulty_resources: '障害のあるリソース',
+    language: '言語',
     continue: '続行',
     value: '値',
     property_name: 'プロパティ名',

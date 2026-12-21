@@ -15,16 +15,7 @@
 /* Design font (DESIGN.md): Roboto, self-hosted via @fontsource-variable/roboto
  * so the system fallback (SF Pro) does not render heavier than Figma's Roboto.
  * One variable woff2 per needed subset covers every weight (400/500/600/700)
- * without shipping legacy .woff files or unused scripts (greek, vietnamese…). */
-@font-face {
-  font-family: 'Roboto';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 100 900;
-  src: url('@fontsource-variable/roboto/files/roboto-cyrillic-wght-normal.woff2') format('woff2-variations');
-  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
-}
-
+ * without shipping legacy .woff files or unused scripts (cyrillic, greek, vietnamese…). */
 @font-face {
   font-family: 'Roboto';
   font-style: normal;

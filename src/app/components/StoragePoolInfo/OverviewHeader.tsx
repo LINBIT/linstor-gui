@@ -35,9 +35,13 @@ export const OverviewHeader = ({ nodeCount, totalNodeCount }: OverviewHeaderProp
         }
         placement="right"
       >
-        <span className="inline-flex text-(--icon-muted) hover:text-(--icon-default) cursor-help text-base">
+        <button
+          type="button"
+          aria-label={t('common:storage_pool_overview')}
+          className="inline-flex border-0 bg-transparent p-0 text-(--icon-muted) hover:text-(--icon-default) cursor-help text-base"
+        >
           <InfoCircleOutlined />
-        </span>
+        </button>
       </Tooltip>
     </div>
   );

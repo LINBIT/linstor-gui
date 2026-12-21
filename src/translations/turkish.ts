@@ -313,6 +313,7 @@ const tr = {
     gross_size: 'Brüt boyut',
     retry: 'Yeniden dene',
     faulty_resources: 'Hatalı kaynaklar',
+    language: 'Dil',
     continue: 'Devam',
     value: 'Değer',
     property_name: 'Özellik adı',

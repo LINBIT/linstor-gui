@@ -310,6 +310,7 @@ const zh = {
     gross_size: '总大小',
     retry: '重试',
     faulty_resources: '故障资源',
+    language: '语言',
     continue: '继续',
     value: '值',
     property_name: '属性名称',

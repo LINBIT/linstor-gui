@@ -6,11 +6,11 @@
 
 import * as React from 'react';
 import { HashRouter as Router } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { ConfigProvider } from 'antd';
+import type { Locale } from 'antd/es/locale';
 import { StyleProvider } from '@ant-design/cssinjs';
-// The ES module: antd/locale/* are CommonJS shims whose default import, once
-// bundled, is the module object rather than the locale (Table then has none).
-import locale from 'antd/es/locale/en_US';
+import { defaultAntdLocale, loadAntdLocale } from '@app/components/ui/antdLocale';
 
 import AppLayout from '@app/layouts/AppLayout';
 import AppRoutes from '@app/routes/routes';
@@ -83,13 +83,29 @@ if (typeof window !== 'undefined') {
   }
 }
 
-// Separate component so the antd theme re-derives when the mode flips.
+// Separate component so the antd theme and locale re-derive when mode or language flips.
 const ThemedApp: React.FunctionComponent = () => {
   const { mode } = useThemeMode();
+  const { i18n } = useTranslation();
+  const [antdLocale, setAntdLocale] = React.useState<Locale>(defaultAntdLocale);
 
   React.useEffect(() => {
     ConfigProvider.config({ theme: getAntdTheme(mode) });
   }, [mode]);
+
+  React.useEffect(() => {
+    let active = true;
+    const lng = i18n.language || 'en';
+    document.documentElement.lang = lng;
+    void loadAntdLocale(lng).then((loaded) => {
+      if (active) {
+        setAntdLocale(loaded);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [i18n.language]);
 
   return (
     // antd's styles go into the `antd` cascade layer, which app.css orders
@@ -98,7 +114,7 @@ const ThemedApp: React.FunctionComponent = () => {
     <StyleProvider layer>
       {/* A submit that fails validation on a field out of view would look
         like it did nothing: scroll to the first error. */}
-      <ConfigProvider theme={getAntdTheme(mode)} locale={locale} form={FORM_CONFIG}>
+      <ConfigProvider theme={getAntdTheme(mode)} locale={antdLocale} form={FORM_CONFIG}>
         <NavProvider>
           <ControllerAuthGate>
             {/* Inside the gate: the settings query must not go out before a

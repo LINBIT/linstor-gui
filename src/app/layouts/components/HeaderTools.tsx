@@ -151,13 +151,14 @@ const HeaderTools: React.FC<HeaderToolsProps> = ({
               <img className="h-[28px] w-[29px]" src={warning} />
               <div className="mx-4 text-(--text-primary)">{t('about:unofficial_build_header_attention')}</div>
             </div>
-            <div
-              className="flex h-10 cursor-pointer items-center rounded px-4 py-2 font-medium text-(--text-on-brand) decoration-2 bg-(--brand-muted-hover)"
+            <button
+              type="button"
+              className="flex h-10 cursor-pointer items-center rounded border-0 px-4 py-2 font-medium text-(--text-on-brand) decoration-2 bg-(--brand-muted-hover)"
               onClick={handleSupportClick}
             >
               {t('about:unofficial_build_header_get_official')}{' '}
               <InlineSvg svg={outlink} className="outlink-svg ml-1 size-6 brightness-0" />
-            </div>
+            </button>
           </div>
         )}
         {vsanModeFromSetting && VSANEvalMode && (
@@ -214,11 +215,16 @@ const HeaderTools: React.FC<HeaderToolsProps> = ({
         <div className="flex items-center gap-2 sm:gap-4 md:gap-6 ml-3 sm:ml-8 md:ml-[84px]">
           {!vsanModeFromSetting && <LngSelector />}
           {!normalWithoutAuth && !hciModeFromSetting && (
-            <Dropdown menu={menu} placement="bottomLeft" trigger={['hover']}>
-              <div className="flex items-center cursor-pointer text-[var(--icon-default)]">
+            <Dropdown menu={menu} placement="bottomLeft" trigger={['click', 'hover']}>
+              <button
+                type="button"
+                aria-label={t('common:user')}
+                aria-haspopup="menu"
+                className="flex items-center cursor-pointer border-0 bg-transparent p-0 text-[var(--icon-default)]"
+              >
                 <UserIcon className="text-[var(--icon-default)] w-6 h-6" />
                 <DownOutlined className="ml-1" />
-              </div>
+              </button>
             </Dropdown>
           )}
 

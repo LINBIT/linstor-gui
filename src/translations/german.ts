@@ -316,6 +316,7 @@ const de = {
     gross_size: 'Bruttogröße',
     retry: 'Wiederholen',
     faulty_resources: 'Fehlerhafte Ressourcen',
+    language: 'Sprache',
     continue: 'Weiter',
     value: 'Wert',
     property_name: 'Eigenschaftsname',

@@ -4,6 +4,8 @@
 
 ### Changed
 
+- Load matching Ant Design and dayjs locales dynamically with the selected language, and keep `<html lang>` in sync
+- Remove the unused Russian translation and Cyrillic Roboto font subset
 - Split React and i18next runtimes out of the shared UI chunk (well below the 500 kB chunk limit) and remove `react-inlinesvg` in favor of build-time inline SVGs and safe data-URI custom SVG logos
 - Replace `react-js-cron` and `cron-parser` (and transitive `luxon`) with a built-in cron editor and parser (~110 kB smaller Schedule bundle, removing antd 6 `suffixIcon` deprecation warnings)
 - Smaller download (~1.2 MiB reduction): self-hosted Roboto now ships as a variable woff2 subset, decorative background SVGs are compressed and deduplicated, and OCF resource-agent catalogs load on demand per platform in the DRBD Reactor editor
@@ -14,6 +16,7 @@
 - DRBD Reactor editor endlessly retrying an agent catalog that fails to download; it now shows an error with a retry
 - Cron editor showing English text in every language
 - Storage Pool Overview chart not usable with the keyboard or a screen reader
+- Header language selector, user menu, unofficial build action, and storage pool info tooltip not reachable with the keyboard
 
 # 2.7.3 - 2026-12-15
 

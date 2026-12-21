@@ -93,10 +93,9 @@ const renderTools = (props: Partial<Props> = {}) => {
 
 const waitForVersion = () => waitFor(() => expect(mockedVersion).toHaveBeenCalled());
 
-const openUserMenu = async (container: HTMLElement) => {
-  const trigger = container.querySelector('.cursor-pointer') as HTMLElement;
-  expect(trigger).not.toBeNull();
-  fireEvent.mouseEnter(trigger);
+const openUserMenu = async () => {
+  const trigger = screen.getByRole('button', { name: 'User' });
+  fireEvent.click(trigger);
   return screen.findByRole('menu');
 };
 
@@ -142,12 +141,12 @@ describe('HeaderTools', () => {
   });
 
   it('strips the logs, language, about and user tools in VSAN mode', async () => {
-    const { container } = renderTools({ vsanModeFromSetting: true, VSANAvailable: true });
+    renderTools({ vsanModeFromSetting: true, VSANAvailable: true });
     await waitForVersion();
 
     expect(screen.queryByText('EN')).toBeNull();
     expect(screen.queryByTitle('LINSTOR GUI Info')).toBeNull();
-    const menu = await openUserMenu(container);
+    const menu = await openUserMenu();
     expect(visibleItems(menu)).toContain('Switch to advanced mode');
   });
 
@@ -156,7 +155,7 @@ describe('HeaderTools', () => {
     await waitForVersion();
 
     expect(screen.getByText('Attention! You are using an unsupported build.')).toBeInTheDocument();
-    fireEvent.click(screen.getByText('For Official Builds'));
+    fireEvent.click(screen.getByRole('button', { name: 'For Official Builds' }));
     expect(handleSupportClick).toHaveBeenCalledTimes(1);
   });
 
@@ -213,10 +212,10 @@ describe('HeaderTools', () => {
   });
 
   it('lists the user, change password and logout in the user menu', async () => {
-    const { container } = renderTools();
+    renderTools();
     await waitForVersion();
 
-    const menu = await openUserMenu(container);
+    const menu = await openUserMenu();
     expect(visibleItems(menu)).toEqual(['User: bob', 'Change password', 'Logout']);
 
     fireEvent.click(screen.getByText('Logout'));
@@ -224,36 +223,36 @@ describe('HeaderTools', () => {
   });
 
   it('falls back to the default admin name and drops auth-only items when authentication is off', async () => {
-    const { container } = renderTools({ authInfo: { username: '' }, authenticationEnabled: false });
+    renderTools({ authInfo: { username: '' }, authenticationEnabled: false });
     await waitForVersion();
 
-    const menu = await openUserMenu(container);
+    const menu = await openUserMenu();
     expect(visibleItems(menu)).toEqual([`User: ${DEFAULT_ADMIN_USER_NAME}`]);
   });
 
   it('hides the user menu without authentication in normal mode and in HCI mode', async () => {
-    const { container, unmount } = renderTools({ normalWithoutAuth: true });
+    const { unmount } = renderTools({ normalWithoutAuth: true });
     await waitForVersion();
-    expect(container.querySelector('.cursor-pointer')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'User' })).toBeNull();
     unmount();
 
-    const second = renderTools({ hciModeFromSetting: true });
+    renderTools({ hciModeFromSetting: true });
     await waitForVersion();
-    expect(second.container.querySelector('.cursor-pointer')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'User' })).toBeNull();
   });
 
   it('switches between the normal and the VSAN mode from the user menu', async () => {
-    const { container, onModeChange, unmount } = renderTools({ VSANAvailable: true });
+    const { onModeChange, unmount } = renderTools({ VSANAvailable: true });
     await waitForVersion();
 
-    await openUserMenu(container);
+    await openUserMenu();
     fireEvent.click(screen.getByText('Leave advanced mode'));
     expect(onModeChange).toHaveBeenCalledWith('VSAN');
     unmount();
 
     const vsan = renderTools({ VSANAvailable: true, vsanModeFromSetting: true });
     await waitForVersion();
-    await openUserMenu(vsan.container);
+    await openUserMenu();
     fireEvent.click(screen.getByText('Switch to advanced mode'));
     expect(vsan.onModeChange).toHaveBeenCalledWith('NORMAL');
   });

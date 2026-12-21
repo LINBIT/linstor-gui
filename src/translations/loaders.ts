@@ -17,7 +17,6 @@ const loaders: Record<string, () => Promise<{ default: Bundle }>> = {
   tr: () => import('./turkish'),
   es: () => import('./spanish'),
   fr: () => import('./french'),
-  ru: () => import('./russian'),
 };
 
 // Registers the language's namespaces before the switch, so the UI never

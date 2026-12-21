@@ -314,6 +314,7 @@ const fr = {
     gross_size: 'Taille brute',
     retry: 'Réessayer',
     faulty_resources: 'Ressources en défaut',
+    language: 'Langue',
     continue: 'Continuer',
     value: 'Valeur',
     property_name: 'Nom de la propriété',

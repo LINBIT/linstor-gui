@@ -311,6 +311,7 @@ const en = {
     gross_size: 'Gross Size',
     retry: 'Retry',
     faulty_resources: 'Faulty Resources',
+    language: 'Language',
     continue: 'Continue',
     value: 'Value',
     property_name: 'Property Name',

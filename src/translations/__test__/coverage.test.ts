@@ -124,7 +124,6 @@ describe('translation coverage', () => {
       de: 'german',
       fr: 'french',
       es: 'spanish',
-      ru: 'russian',
       tr: 'turkish',
       ja: 'japanese',
     }[code];
