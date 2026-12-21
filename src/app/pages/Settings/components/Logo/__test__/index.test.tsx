@@ -11,19 +11,13 @@ import Logo from '..';
 import { renderSettings } from '../../../__test__/helpers';
 import type { SettingsContextValue } from '@app/features/settings/useSettings';
 import { makeSettings } from '@app/__test__/helpers';
+import { svgToDataUri } from '@app/utils/isSvg';
 
 const settings = vi.hoisted(() => ({ current: undefined as SettingsContextValue | undefined }));
 
 vi.mock('@app/features/settings/useSettings', async (orig) => ({
   ...(await orig()),
   useSettings: () => settings.current,
-}));
-
-// react-inlinesvg fetches the markup; the assertion is that it is asked to.
-vi.mock('react-inlinesvg', () => ({
-  default: ({ src, className }: { src: string; className?: string }) => (
-    <div data-testid="inline-svg" data-src={src} className={className} />
-  ),
 }));
 
 const SVG_LOGO = '<svg xmlns="http://www.w3.org/2000/svg"><rect width="1" height="1" /></svg>';
@@ -68,12 +62,13 @@ describe('Settings logo tab', () => {
     expect(screen.getByRole('img', { name: 'logo' })).toHaveAttribute('src', 'https://linbit.com/logo.svg');
   });
 
-  it('renders a stored inline SVG instead of an image', async () => {
+  it('renders a stored inline SVG as a data-URI image without populating the URL field', async () => {
     settings.current = makeSettings({ logo: SVG_LOGO, KVS: { customLogoEnabled: true } });
     renderSettings(<Logo />);
 
-    await waitFor(() => expect(screen.getByTestId('inline-svg')).toHaveAttribute('data-src', SVG_LOGO));
-    expect(screen.queryByRole('img', { name: 'logo' })).toBeNull();
+    await waitFor(() =>
+      expect(screen.getByRole('img', { name: 'logo' })).toHaveAttribute('src', svgToDataUri(SVG_LOGO)),
+    );
     // An inline SVG is not a URL, so the URL field stays empty.
     expect(screen.getByPlaceholderText('https://example.com/logo.svg')).toHaveValue('');
   });
@@ -84,7 +79,6 @@ describe('Settings logo tab', () => {
 
     await waitFor(() => expect(screen.getByRole('switch')).toBeChecked());
     expect(screen.queryByRole('img', { name: 'logo' })).toBeNull();
-    expect(screen.queryByTestId('inline-svg')).toBeNull();
     expect(container.querySelector('.ant-form-item')).not.toBeNull();
   });
 

@@ -10,8 +10,7 @@ import { Form, Upload, message } from '@app/components/ui';
 import { Input } from '@app/components/Input';
 import { Switch } from '@app/components/Switch';
 import { InlineFormItem } from '@app/components/InlineFormItem';
-import SVG from 'react-inlinesvg';
-import { isSvg } from '@app/utils/isSvg';
+import { isSvg, svgToDataUri } from '@app/utils/isSvg';
 
 import { useSettings } from '@app/features/settings/useSettings';
 import { isUrl } from '@app/utils/stringUtils';
@@ -64,9 +63,9 @@ export const SVGFileUpload: React.FunctionComponent = () => {
     if (isUrl(logoSrc) && !isSvg(logoSrc)) {
       return <img src={logoSrc} alt="logo" className="max-h-16 max-w-48 object-contain" />;
     }
-    // if the logo is an SVG, render the SVG
+    // if the logo is an SVG, render it safely as a data-URI image
     if (isSvg(logoSrc)) {
-      return <div>{isSvg(String(logoSrc)) ? <SVG src={logoSrc || ''} className="max-h-16 max-w-48" /> : null}</div>;
+      return <img src={svgToDataUri(logoSrc)} alt="logo" className="max-h-16 max-w-48 object-contain" />;
     }
     return null;
   };

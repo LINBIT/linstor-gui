@@ -5,10 +5,11 @@
 // Author: Liang Li <liang.li@linbit.com>
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 
 import { LogoImg } from '../LogoImg';
+import { svgToDataUri } from '@app/utils/isSvg';
 import { UIMode } from '@app/features/settings/types';
 import type { SettingsContextValue } from '@app/features/settings/useSettings';
 import { makeSettings } from '@app/__test__/helpers';
@@ -76,22 +77,18 @@ describe('LogoImg', () => {
     expect(screen.getByAltText('logo')).toHaveAttribute('src', 'https://example.test/logo.png');
   });
 
-  it('renders inline SVG markup as an inline svg', async () => {
-    const { container } = renderLogo(
-      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><circle r="4" /></svg>',
-    );
+  it('renders inline SVG markup safely as a data-URI image', () => {
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><circle r="4" /></svg>';
+    renderLogo(svg);
 
     expect(screen.getByText('|')).toBeInTheDocument();
-    expect(screen.queryByAltText('logo')).toBeNull();
-    await waitFor(() => expect(container.querySelector('svg.h-6 circle')).not.toBeNull());
+    expect(screen.getByAltText('logo')).toHaveAttribute('src', svgToDataUri(svg));
   });
 
-  it('renders neither image nor svg for a value that is not a URL or SVG', async () => {
-    const { container } = renderLogo('just some text');
+  it('renders neither image nor svg for a value that is not a URL or SVG', () => {
+    renderLogo('just some text');
 
     expect(screen.getByText('|')).toBeInTheDocument();
-    await new Promise((resolve) => setTimeout(resolve, 20));
     expect(screen.queryByAltText('logo')).toBeNull();
-    expect(container.querySelector('svg.h-6')).toBeNull();
   });
 });

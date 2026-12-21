@@ -29,15 +29,15 @@ import { RiDashboard2Line } from 'react-icons/ri';
 import { MdOutlineStorage } from 'react-icons/md';
 import { BsHddRack } from 'react-icons/bs';
 import { BsNvme } from 'react-icons/bs';
-import SVG from 'react-inlinesvg';
 
-import NFS from '@app/assets/nfs.svg';
+import InlineSvg from '@app/components/SVGIcon/InlineSvg';
+import NFS from '@app/assets/nfs.svg?raw';
 import { GrafanaConfig } from '@app/features/settings/types';
 import { useLinstorVersion, MIN_API_VERSION } from '@app/hooks';
 
 type MenuItem = Required<MenuProps>['items'][number];
 
-const nfsIcon = <SVG src={NFS} width="16" height="16" className="text-(--icon-default)" />;
+const nfsIcon = <InlineSvg svg={NFS} width="16" height="16" className="text-(--icon-default)" />;
 
 interface KVSSettings {
   gatewayEnabled?: boolean;

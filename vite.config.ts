@@ -173,6 +173,23 @@ export default defineConfig(({ mode, command }) => {
         },
         output: {
           minify: { compress: { dropConsole: true } },
+          // Split always-loaded runtime cores (React and i18next) out of the
+          // shared UI chunk so it stays well below chunkSizeWarningLimit
+          // without pulling lazy libraries or antd components into the entry.
+          codeSplitting: {
+            groups: [
+              {
+                name: 'vendor-react',
+                test: /node_modules\/(react|react-dom|scheduler)\//,
+                priority: 20,
+              },
+              {
+                name: 'vendor-i18n',
+                test: /node_modules\/(i18next|react-i18next)\//,
+                priority: 15,
+              },
+            ],
+          },
         },
       },
     },

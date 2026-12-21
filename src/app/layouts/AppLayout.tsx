@@ -9,7 +9,6 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { Layout, message, FloatButton, Grid, Modal } from '@app/components/ui';
 import { VerticalAlignTopOutlined } from '@ant-design/icons';
 import { IoMenuOutline } from 'react-icons/io5';
-import SVG from 'react-inlinesvg';
 import { useTranslation } from 'react-i18next';
 
 import { ChangePassword } from '@app/features/authentication/components/ChangePassword/ChangePassword';
@@ -24,8 +23,9 @@ import Navigation from './components/Navigation';
 import HeaderTools from './components/HeaderTools';
 import ThemeToggle from './components/ThemeToggle';
 import { LogoImg } from './components/LogoImg';
+import InlineSvg from '@app/components/SVGIcon/InlineSvg';
 import warning from '@app/assets/warning-icon.svg';
-import arrowRight from '@app/assets/arrow_right.svg';
+import arrowRight from '@app/assets/arrow_right.svg?raw';
 import './AppLayout.css';
 import { Button } from '@app/components/Button';
 
@@ -276,7 +276,7 @@ const AppLayout = ({ children, isSpaceTrackingUnavailable, isCheckingStatus }: I
         width={755}
       >
         <div className="flex">
-          <SVG className="mt-2.5 mr-[18px] h-[56px] w-[60px]" src={warning} />
+          <img className="mt-2.5 mr-[18px] h-[56px] w-[60px]" src={warning} alt="" />
           <div className="pt-4 pb-0 text-[16px]">
             <div className="text-[16px] font-semibold">
               <div>{t('about:unofficial_build_attention')}</div>
@@ -293,7 +293,7 @@ const AppLayout = ({ children, isSpaceTrackingUnavailable, isCheckingStatus }: I
               className="flex max-w-[190px] cursor-pointer items-center justify-center rounded border-2 border-(--brand-accent) px-3 py-2 font-bold hover:text-(--brand-accent) [&:hover_.outlink-svg_path]:fill-(--brand-accent) [&_.outlink-svg]:ml-1.5"
               onClick={handleSupportClick}
             >
-              {t('about:unofficial_build_get_official')} <SVG src={arrowRight} className="outlink-svg" />
+              {t('about:unofficial_build_get_official')} <InlineSvg svg={arrowRight} className="outlink-svg" />
             </div>
           </div>
         </div>

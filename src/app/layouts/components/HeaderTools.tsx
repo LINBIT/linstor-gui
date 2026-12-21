@@ -6,7 +6,6 @@
 
 import * as React from 'react';
 import { Dropdown, Tooltip } from '@app/components/ui';
-import SVG from 'react-inlinesvg';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { DeploymentUnitOutlined, DownOutlined } from '@ant-design/icons';
@@ -29,9 +28,10 @@ import PassphrasePrompt from './PassphrasePrompt';
 
 import logout from '@app/assets/logout.svg';
 import warning from '@app/assets/warning-icon.svg';
-import outlink from '@app/assets/out-link.svg';
+import outlink from '@app/assets/out-link.svg?raw';
 
 import { FaultyResourceIcon, UserIcon } from '@app/components/SVGIcon';
+import InlineSvg from '@app/components/SVGIcon/InlineSvg';
 
 interface HeaderToolsProps {
   authInfo: {
@@ -156,7 +156,7 @@ const HeaderTools: React.FC<HeaderToolsProps> = ({
               onClick={handleSupportClick}
             >
               {t('about:unofficial_build_header_get_official')}{' '}
-              <SVG src={outlink} className="outlink-svg ml-1 size-6 brightness-0" />
+              <InlineSvg svg={outlink} className="outlink-svg ml-1 size-6 brightness-0" />
             </div>
           </div>
         )}

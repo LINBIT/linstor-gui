@@ -6,7 +6,7 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { isSvg } from '../isSvg';
+import { isSvg, svgToDataUri } from '../isSvg';
 
 describe('isSvg', () => {
   it('accepts SVG documents, with or without a prolog', () => {
@@ -29,5 +29,12 @@ describe('isSvg', () => {
   it('rejects malformed SVG', () => {
     expect(isSvg('<svg><rect></svg>')).toBe(false);
     expect(isSvg('<svg>')).toBe(false);
+  });
+});
+
+describe('svgToDataUri', () => {
+  it('encodes raw SVG markup into a utf-8 data URI', () => {
+    const svg = '<svg viewBox="0 0 10 10"><circle r="4"/></svg>';
+    expect(svgToDataUri(svg)).toBe(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`);
   });
 });

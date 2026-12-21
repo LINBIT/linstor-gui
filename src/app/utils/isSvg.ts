@@ -15,3 +15,6 @@ export const isSvg = (input: string): boolean => {
   const doc = new DOMParser().parseFromString(text, 'image/svg+xml');
   return doc.getElementsByTagName('parsererror').length === 0 && doc.documentElement.localName === 'svg';
 };
+
+/** Encodes SVG markup as a data URI so custom logos render safely inside an <img> element. */
+export const svgToDataUri = (svg: string): string => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;

@@ -4,6 +4,7 @@
 
 ### Changed
 
+- Split React and i18next runtimes out of the shared UI chunk (well below the 500 kB chunk limit) and remove `react-inlinesvg` in favor of build-time inline SVGs and safe data-URI custom SVG logos
 - Replace `react-js-cron` and `cron-parser` (and transitive `luxon`) with a built-in cron editor and parser (~110 kB smaller Schedule bundle, removing antd 6 `suffixIcon` deprecation warnings)
 - Smaller download (~1.2 MiB reduction): self-hosted Roboto now ships as a variable woff2 subset, decorative background SVGs are compressed and deduplicated, and OCF resource-agent catalogs load on demand per platform in the DRBD Reactor editor
 

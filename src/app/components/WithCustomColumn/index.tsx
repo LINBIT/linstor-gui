@@ -10,8 +10,8 @@ import { Tooltip } from 'antd';
 import AddColumnModal from './AddColumnModal';
 import { uniqBy } from '@app/utils/collection';
 import { DeleteOutlined, PlusCircleOutlined } from '@ant-design/icons';
-import ResetIcon from './reset.svg';
-import SVG from 'react-inlinesvg';
+import ResetIcon from './reset.svg?raw';
+import InlineSvg from '@app/components/SVGIcon/InlineSvg';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@app/components/Button';
 
@@ -133,7 +133,7 @@ const withCustomColumns = <P extends object>(
 
           <Tooltip title={t('reset_column')}>
             <Button shape="circle" onClick={resetColumns} className="ml-2 flex items-center justify-center">
-              <SVG src={ResetIcon} width="16" height="16" />
+              <InlineSvg svg={ResetIcon} width="16" height="16" />
             </Button>
           </Tooltip>
         </div>

@@ -1,8 +1,7 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import SVG from 'react-inlinesvg';
 import { isUrl } from '@app/utils/stringUtils';
-import { isSvg } from '@app/utils/isSvg';
+import { isSvg, svgToDataUri } from '@app/utils/isSvg';
 import logoOnDark from '@app/assets/brand-dark.svg';
 import logoOnLight from '@app/assets/brand-light.svg';
 import { UIMode } from '@app/features/settings/types';
@@ -24,7 +23,7 @@ const renderLogo = (logoSrc?: string) => {
     return <img src={logoSrc} alt="logo" className={`${CUSTOM_LOGO_CLASS} object-contain`} />;
   }
   if (isSvg(logoSrc)) {
-    return <SVG src={logoSrc || ''} className={CUSTOM_LOGO_CLASS} />;
+    return <img src={svgToDataUri(logoSrc)} alt="logo" className={`${CUSTOM_LOGO_CLASS} object-contain`} />;
   }
   return null;
 };

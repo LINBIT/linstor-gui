@@ -30,13 +30,6 @@ vi.mock('react-i18next', () => ({
   useTranslation: () => mockUseTranslation(),
 }));
 
-// Mock react-inlinesvg
-vi.mock('react-inlinesvg', () => ({
-  default: ({ src, width, height }: { src: string; width: string; height: string }) => (
-    <div data-testid="svg-icon" data-src={src} style={{ width, height }} />
-  ),
-}));
-
 // Mock AddColumnModal component
 vi.mock('../AddColumnModal', () => ({
   default: ({

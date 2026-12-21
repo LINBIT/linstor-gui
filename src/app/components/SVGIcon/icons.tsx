@@ -5,16 +5,17 @@
 // Author: Liang Li <liang.li@linbit.com>
 
 import React from 'react';
-import SVG from 'react-inlinesvg';
 
-import connectedIcon from '@app/assets/icons/connected.svg';
-import disconnectedIcon from '@app/assets/icons/disconnected.svg';
-import faultyResourceIcon from '@app/assets/icons/faulty-resource.svg';
-import lockIcon from '@app/assets/icons/lock.svg';
-import logIcon from '@app/assets/icons/log.svg';
-import unlockedIcon from '@app/assets/icons/unlocked.svg';
-import userIcon from '@app/assets/icons/user.svg';
-import dotsIcon from '@app/assets/icons/dots.svg';
+import connectedIcon from '@app/assets/icons/connected.svg?raw';
+import disconnectedIcon from '@app/assets/icons/disconnected.svg?raw';
+import faultyResourceIcon from '@app/assets/icons/faulty-resource.svg?raw';
+import lockIcon from '@app/assets/icons/lock.svg?raw';
+import logIcon from '@app/assets/icons/log.svg?raw';
+import unlockedIcon from '@app/assets/icons/unlocked.svg?raw';
+import userIcon from '@app/assets/icons/user.svg?raw';
+import dotsIcon from '@app/assets/icons/dots.svg?raw';
+
+import InlineSvg from './InlineSvg';
 
 type IconProps = {
   className?: string;
@@ -26,7 +27,7 @@ type IconProps = {
   title?: string;
 };
 
-const createIcon = (src: string) => {
+const createIcon = (svg: string) => {
   return React.forwardRef<SVGSVGElement, IconProps>(
     ({ className = '', style, width = 30, height = 30, onClick, color, title }, ref) => {
       // Extract color from className if present
@@ -34,8 +35,8 @@ const createIcon = (src: string) => {
       const finalColor = color || colorFromClassName;
 
       return (
-        <SVG
-          src={src}
+        <InlineSvg
+          svg={svg}
           width={width}
           height={height}
           className={`inline-block ${className}`}
@@ -45,7 +46,7 @@ const createIcon = (src: string) => {
             ...style,
           }}
           onClick={onClick}
-          innerRef={ref}
+          ref={ref}
           title={title}
         />
       );
