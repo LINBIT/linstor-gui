@@ -317,6 +317,12 @@ const de = {
     retry: 'Wiederholen',
     faulty_resources: 'Fehlerhafte Ressourcen',
     language: 'Sprache',
+    reload_page: 'Seite neu laden',
+    error_boundary_title: 'Etwas ist schiefgelaufen',
+    error_boundary_desc: 'Beim Darstellen dieser Ansicht ist ein unerwarteter Fehler aufgetreten.',
+    error_boundary_chunk_title: 'Anwendung aktualisiert',
+    error_boundary_chunk_desc:
+      'Ein benötigtes Seitenmodul konnte nicht geladen werden. Laden Sie die Seite neu, um die aktuelle Version abzurufen.',
     continue: 'Weiter',
     value: 'Wert',
     property_name: 'Eigenschaftsname',

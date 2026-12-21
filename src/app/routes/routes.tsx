@@ -4,12 +4,12 @@
 //
 // Author: Liang Li <liang.li@linbit.com>
 
-import React, { lazy, Suspense } from 'react';
+import React, { lazy, Suspense, useMemo } from 'react';
 import { Spin } from '@app/components/ui';
 import { useTranslation } from 'react-i18next';
-import { useEffect, useState } from 'react';
 import { Routes, Route, useLocation } from 'react-router-dom';
 
+import ErrorBoundary from '@app/components/ErrorBoundary';
 import { NotFound } from '@app/pages/NotFound/NotFound';
 import { useDocumentTitle } from '@app/hooks';
 import { UIMode } from '@app/features/settings/types';
@@ -24,16 +24,18 @@ const ConfigEditor = lazy(() => import('@app/pages/HA/ConfigEditor'));
 // Component to handle setting document title and rendering the component
 const RouteWithTitleUpdates = ({ component: Component, title, ...rest }: IAppRoute) => {
   useDocumentTitle(title);
-  // Pages are lazy chunks; the layout stays put while one is fetched.
+  const location = useLocation();
+  // Pages are lazy chunks; the layout stays put while one is fetched or recovers.
   return (
-    <Suspense fallback={<Spin className="flex justify-center py-16 w-full" />}>
-      <Component {...rest} />
-    </Suspense>
+    <ErrorBoundary resetKey={`${location.pathname}${location.search}`}>
+      <Suspense fallback={<Spin className="flex justify-center py-16 w-full" />}>
+        <Component {...rest} />
+      </Suspense>
+    </ErrorBoundary>
   );
 };
 
 const AppRoutes = (): React.ReactElement => {
-  const [displayedRoutes, setDisplayedRoutes] = useState(flattenedRoutes);
   const location = useLocation();
   const { t } = useTranslation();
 
@@ -41,7 +43,7 @@ const AppRoutes = (): React.ReactElement => {
   const vsanModeFromSettings = mode === UIMode.VSAN;
   const hciModeFromSettings = mode === UIMode.HCI;
 
-  useEffect(() => {
+  const displayedRoutes = useMemo(() => {
     const gatewayEnabled = KVS?.gatewayEnabled;
     // Use grafanaConfig to determine if dashboard is enabled
     const dashboardEnabled = !!grafanaConfig?.baseUrl;
@@ -53,44 +55,46 @@ const AppRoutes = (): React.ReactElement => {
     const HCI_MODE = hciModeFromSettings || initialOpenFromHCI;
 
     if (VSAN_MODE) {
-      setDisplayedRoutes(vsan);
-    } else if (HCI_MODE) {
-      setDisplayedRoutes(hci);
-    } else {
-      let filteredRoutes = [...flattenedRoutes];
-      if (!gatewayEnabled) {
-        filteredRoutes = filteredRoutes.filter((route) => !route.path.startsWith('/gateway'));
-      }
-
-      if (!dashboardEnabled) {
-        filteredRoutes = filteredRoutes.filter((route) => {
-          return route.path !== '/grafana' && !route.path.startsWith('/stats/');
-        });
-      }
-
-      if (KVS?.authenticationEnabled && !isAdmin) {
-        filteredRoutes = filteredRoutes.filter((route) => {
-          return !adminRoutes.includes(route.path);
-        });
-      }
-
-      setDisplayedRoutes(filteredRoutes);
+      return vsan;
     }
+    if (HCI_MODE) {
+      return hci;
+    }
+
+    let filteredRoutes = [...flattenedRoutes];
+    if (!gatewayEnabled) {
+      filteredRoutes = filteredRoutes.filter((route) => !route.path.startsWith('/gateway'));
+    }
+
+    if (!dashboardEnabled) {
+      filteredRoutes = filteredRoutes.filter((route) => {
+        return route.path !== '/grafana' && !route.path.startsWith('/stats/');
+      });
+    }
+
+    if (KVS?.authenticationEnabled && !isAdmin) {
+      filteredRoutes = filteredRoutes.filter((route) => {
+        return !adminRoutes.includes(route.path);
+      });
+    }
+
+    return filteredRoutes;
   }, [
-    location,
+    location.pathname,
+    location.search,
     vsanModeFromSettings,
     hciModeFromSettings,
     isAdmin,
     KVS?.authenticationEnabled,
     KVS?.gatewayEnabled,
-    grafanaConfig,
+    grafanaConfig?.baseUrl,
   ]);
 
   return (
     <Routes>
-      {displayedRoutes.map(({ path, component: Component, title, isAsync }, idx) => (
+      {displayedRoutes.map(({ path, component: Component, title, isAsync }) => (
         <Route
-          key={idx}
+          key={path}
           path={path}
           element={<RouteWithTitleUpdates component={Component} path={path} title={title} isAsync={isAsync} />}
         />

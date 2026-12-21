@@ -315,6 +315,12 @@ const fr = {
     retry: 'Réessayer',
     faulty_resources: 'Ressources en défaut',
     language: 'Langue',
+    reload_page: 'Recharger la page',
+    error_boundary_title: 'Une erreur s’est produite',
+    error_boundary_desc: 'Une erreur inattendue s’est produite lors de l’affichage de cette vue.',
+    error_boundary_chunk_title: 'Application mise à jour',
+    error_boundary_chunk_desc:
+      'Impossible de charger un module de page requis. Rechargez la page pour obtenir la dernière version.',
     continue: 'Continuer',
     value: 'Valeur',
     property_name: 'Nom de la propriété',

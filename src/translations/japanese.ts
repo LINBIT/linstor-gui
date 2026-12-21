@@ -312,6 +312,12 @@ const ja = {
     retry: '再試行',
     faulty_resources: '障害のあるリソース',
     language: '言語',
+    reload_page: 'ページを再読み込み',
+    error_boundary_title: '問題が発生しました',
+    error_boundary_desc: 'この画面の表示中に予期しないエラーが発生しました。',
+    error_boundary_chunk_title: 'アプリケーションが更新されました',
+    error_boundary_chunk_desc:
+      '必要なページモジュールを読み込めませんでした。最新バージョンを取得するためにページを再読み込みしてください。',
     continue: '続行',
     value: '値',
     property_name: 'プロパティ名',

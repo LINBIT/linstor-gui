@@ -21,6 +21,7 @@ import { setControllerAuthRequired, setControllerAuthToken } from '@app/utils/co
 import { useSpaceReportStatus } from '@app/hooks/useSpaceReportStatus';
 import GrafanaPreconnect from '@app/components/GrafanaPreconnect';
 import ControllerAuthGate from '@app/components/ControllerAuthGate';
+import ErrorBoundary from '@app/components/ErrorBoundary';
 import { SettingsProvider } from '@app/features/settings/SettingsProvider';
 import { AuthProvider } from '@app/features/authentication/AuthProvider';
 
@@ -134,11 +135,13 @@ const ThemedApp: React.FunctionComponent = () => {
 
 const App: React.FunctionComponent = () => {
   return (
-    <Router>
-      <ThemeModeProvider>
-        <ThemedApp />
-      </ThemeModeProvider>
-    </Router>
+    <ErrorBoundary>
+      <Router>
+        <ThemeModeProvider>
+          <ThemedApp />
+        </ThemeModeProvider>
+      </Router>
+    </ErrorBoundary>
   );
 };
 

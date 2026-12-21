@@ -313,6 +313,12 @@ const es = {
     retry: 'Reintentar',
     faulty_resources: 'Recursos con fallos',
     language: 'Idioma',
+    reload_page: 'Recargar página',
+    error_boundary_title: 'Algo salió mal',
+    error_boundary_desc: 'Se produjo un error inesperado al mostrar esta vista.',
+    error_boundary_chunk_title: 'Aplicación actualizada',
+    error_boundary_chunk_desc:
+      'No se pudo cargar un módulo de página necesario. Recargue la página para obtener la última versión.',
     continue: 'Continuar',
     value: 'Valor',
     property_name: 'Nombre de la propiedad',

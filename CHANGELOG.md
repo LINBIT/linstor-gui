@@ -2,6 +2,10 @@
 
 # Unreleased
 
+### Added
+
+- Root and route error boundaries with stale lazy-chunk reload recovery
+
 ### Changed
 
 - Load matching Ant Design and dayjs locales dynamically with the selected language, and keep `<html lang>` in sync

@@ -310,6 +310,12 @@ const en = {
     ip_cidr_tooltip: 'Must be valid IP address, like 192.168.1.1/24, 10.10.1.1/24',
     gross_size: 'Gross Size',
     retry: 'Retry',
+    reload_page: 'Reload page',
+    error_boundary_title: 'Something went wrong',
+    error_boundary_desc: 'An unexpected error occurred while rendering this view.',
+    error_boundary_chunk_title: 'Application updated',
+    error_boundary_chunk_desc:
+      'A required page module could not be loaded. Reload the page to fetch the latest version.',
     faulty_resources: 'Faulty Resources',
     language: 'Language',
     continue: 'Continue',
