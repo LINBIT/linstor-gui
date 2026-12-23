@@ -33,7 +33,7 @@ export const mergeOverviewRows = (
           const matchingVolume = volumeDefinitions?.find((vd) => vd.volume_number === v.volume_number);
           return {
             ...v,
-            size_kib: matchingVolume?.size_kib || 0,
+            size_kib: v.definition_size_kib ?? matchingVolume?.size_kib ?? 0,
             node_name: e.node_name,
             resource_name: e.name,
             primary_node: e.state?.in_use ? (e.node_name ?? '') : '',

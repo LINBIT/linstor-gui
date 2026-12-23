@@ -306,6 +306,55 @@ describe('NodeDetail', () => {
     );
   });
 
+  it('shows thin allocation share and usable-size mismatch from /v1/view/resources on Node Detail', async () => {
+    vi.mocked(getResources).mockResolvedValue({
+      data: [
+        {
+          name: 'thin-res',
+          node_name: node.name,
+          flags: [],
+          state: { in_use: false },
+          volumes: [
+            {
+              ...drbdVolume('UpToDate', 'pool-a', '/dev/drbd1005'),
+              provider_kind: 'LVM_THIN',
+              allocated_size_kib: 5 * GIB,
+              definition_size_kib: 20 * GIB,
+              usable_size_kib: 10 * GIB,
+            },
+          ],
+        },
+        {
+          name: 'thick-res',
+          node_name: node.name,
+          flags: [],
+          state: { in_use: false },
+          volumes: [
+            {
+              ...drbdVolume('UpToDate', 'pool-b', '/dev/drbd1006'),
+              provider_kind: 'ZFS',
+              allocated_size_kib: 10 * GIB,
+              definition_size_kib: 10 * GIB,
+              usable_size_kib: 10 * GIB,
+            },
+          ],
+        },
+      ],
+    } as never);
+
+    await renderDetail();
+    const card = openTab('Resources');
+    await within(card).findByRole('link', { name: 'thin-res' });
+
+    const thinRow = within(card).getByRole('link', { name: 'thin-res' }).closest('tr') as HTMLElement;
+    expect(within(thinRow).getByText('5.00 GiB / 20.00 GiB (25%)')).toBeInTheDocument();
+    expect(within(thinRow).getByText('Usable Size: 10.00 GiB')).toBeInTheDocument();
+
+    const thickRow = within(card).getByRole('link', { name: 'thick-res' }).closest('tr') as HTMLElement;
+    expect(within(thickRow).getByText('10.00 GiB')).toBeInTheDocument();
+    expect(within(thickRow).queryByText(/Usable Size/)).toBeNull();
+  });
+
   it('links into the HCI pages in HCI mode', async () => {
     uiMode = 'HCI';
     await renderDetail();

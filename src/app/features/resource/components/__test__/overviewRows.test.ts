@@ -77,6 +77,21 @@ describe('mergeOverviewRows', () => {
     expect(row.volumeDefinitions).toEqual([]);
   });
 
+  it('prefers volume definition_size_kib over joined volume definition size_kib when present', () => {
+    const [row] = mergeOverviewRows(
+      [definition()],
+      [
+        resource({
+          volumes: [{ volume_number: 0, definition_size_kib: 4096 }, { volume_number: 1 }],
+        }),
+      ],
+    )!;
+    expect(row.volumes.map((v) => [v.volume_number, v.size_kib])).toEqual([
+      [0, 4096],
+      [1, 2048],
+    ]);
+  });
+
   it('sizes a volume without a matching definition as 0', () => {
     const [row] = mergeOverviewRows(
       [definition({ volume_definitions: [] })],

@@ -697,6 +697,8 @@ const ja = {
     allocated: '割り当て済み',
     in_use: '使用中',
     allocated_size: '割り当てサイズ',
+    usable_size: '使用可能サイズ',
+    definition_size: '定義サイズ',
     reserved_size: '予約サイズ',
     resource_volume: 'リソース/ボリューム番号',
   },

@@ -376,6 +376,37 @@ describe('resource OverviewList', () => {
     expect(within(n2).queryByText('Primary')).not.toBeInTheDocument();
   });
 
+  it('surfaces definition_size_kib and flags usable_size_kib when smaller than definition size', async () => {
+    vi.mocked(getResources).mockResolvedValue({
+      data: [
+        {
+          name: 'res-a',
+          node_name: 'node-1',
+          flags: [],
+          state: { in_use: true },
+          volumes: [
+            {
+              volume_number: 0,
+              allocated_size_kib: 2 * GIB,
+              definition_size_kib: 8 * GIB,
+              usable_size_kib: 4 * GIB,
+              storage_pool_name: 'pool-a',
+              device_path: '/dev/drbd1000',
+              state: { disk_state: 'UpToDate' },
+            },
+          ],
+        },
+      ],
+    } as never);
+
+    renderList();
+    await screen.findByText('res-a');
+    const expanded = await expandRow('res-a');
+    const n1 = nodeRowIn(expanded, 'node-1');
+    expect(within(n1).getByText('2.00 GiB / 8.00 GiB (25.00%)')).toBeInTheDocument();
+    expect(within(n1).getByText('Usable Size: 4.00 GiB')).toBeInTheDocument();
+  });
+
   it('the stats icon warns without Grafana and navigates with it', async () => {
     const { unmount } = renderList();
     await screen.findByText('res-a');

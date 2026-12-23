@@ -118,10 +118,41 @@ export const NodeVolumesTable: React.FC<NodeVolumesTableProps> = ({
       title: t('common:size'),
       key: 'size',
       render: (_, record) => {
-        return (
+        const sizeText = (
           <span>
             {formatBytes(record.allocated_size_kib ?? 0)} / {formatBytes(record?.size_kib ?? 0)} (
             {calculatePercentage(record.allocated_size_kib, record.size_kib)}%)
+          </span>
+        );
+
+        if (record.usable_size_kib == null) {
+          return sizeText;
+        }
+
+        const isDiskless = !!record.flags?.some((f) => f === 'DISKLESS' || f === 'DRBD_DISKLESS');
+        const usableBelowDefinition = !isDiskless && record.size_kib > 0 && record.usable_size_kib < record.size_kib;
+        const tooltipTitle = (
+          <div className="tabular-nums">
+            <div>
+              {t('volume:allocated_size')}: {formatBytes(record.allocated_size_kib ?? 0)}
+            </div>
+            <div>
+              {t('volume:usable_size')}: {formatBytes(record.usable_size_kib)}
+            </div>
+            <div>
+              {t('volume:definition_size')}: {formatBytes(record.size_kib ?? 0)}
+            </div>
+          </div>
+        );
+
+        return (
+          <span className="inline-flex flex-wrap items-center gap-1.5">
+            <Tooltip title={tooltipTitle}>{sizeText}</Tooltip>
+            {usableBelowDefinition && (
+              <Tag tone="warning">
+                {t('volume:usable_size')}: {formatBytes(record.usable_size_kib)}
+              </Tag>
+            )}
           </span>
         );
       },

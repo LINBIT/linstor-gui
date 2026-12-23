@@ -847,6 +847,8 @@ const en = {
     allocated: 'Allocated',
     in_use: 'In Use',
     allocated_size: 'Allocated Size',
+    usable_size: 'Usable Size',
+    definition_size: 'Definition Size',
     reserved_size: 'Reserved Size',
     resource_volume: 'Resource/VolumeNumber',
   },

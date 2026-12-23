@@ -769,6 +769,8 @@ const zh = {
     device_name: '设备名称',
     in_use: '使用中',
     allocated_size: '已分配大小',
+    usable_size: '可用大小',
+    definition_size: '定义大小',
     reserved_size: '保留大小',
     resource_volume: '资源/卷编号',
   },

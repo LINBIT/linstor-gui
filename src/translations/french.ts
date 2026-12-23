@@ -705,6 +705,8 @@ const fr = {
     allocated: 'Alloué',
     in_use: "En cours d'utilisation",
     allocated_size: 'Taille allouée',
+    usable_size: 'Taille utilisable',
+    definition_size: 'Taille définie',
     reserved_size: 'Taille réservée',
     resource_volume: 'Ressource/NuméroVolume',
   },

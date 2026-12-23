@@ -700,6 +700,8 @@ const es = {
     allocated: 'Asignado',
     in_use: 'En uso',
     allocated_size: 'Tamaño asignado',
+    usable_size: 'Tamaño utilizable',
+    definition_size: 'Tamaño definido',
     reserved_size: 'Tamaño reservado',
     resource_volume: 'Recurso/NúmeroVolumen',
   },

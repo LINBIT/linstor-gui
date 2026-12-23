@@ -709,6 +709,8 @@ const de = {
     allocated: 'Zugewiesen',
     in_use: 'In Verwendung',
     allocated_size: 'Zugewiesene Größe',
+    usable_size: 'Nutzbare Größe',
+    definition_size: 'Definitionsgröße',
     reserved_size: 'Reservierte Größe',
     resource_volume: 'Ressource/Volume-Nummer',
   },

@@ -697,6 +697,8 @@ const tr = {
     allocated: 'Ayrılmış',
     in_use: 'Kullanımda',
     allocated_size: 'Ayrılmış Boyut',
+    usable_size: 'Kullanılabilir Boyut',
+    definition_size: 'Tanım Boyutu',
     reserved_size: 'Ayrılmış Boyut',
     resource_volume: 'Kaynak/BirimNumarası',
   },

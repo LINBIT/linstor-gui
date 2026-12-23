@@ -11,8 +11,10 @@ import type { TableProps } from '@app/components/ui';
 import { useTranslation } from 'react-i18next';
 
 import { Link } from '@app/components/Link';
+import { formatBytes } from '@app/utils/size';
 import { getResourceState } from '@app/utils/resource';
 import type { ResourceDataType } from '@app/features/resource/types';
+import { summarizeResourceSize } from '@app/features/resource/volumeSize';
 
 interface NodeResourcesProps {
   resources: ResourceDataType[];
@@ -70,6 +72,49 @@ export const NodeResources: React.FC<NodeResourcesProps> = ({ resources, routePr
       title: t('common:storage_pool'),
       key: 'storage_pool',
       render: (_, r) => perVolume(r, (v) => v.storage_pool_name),
+    },
+    {
+      title: t('common:size'),
+      key: 'size',
+      sorter: (a, b) => summarizeResourceSize(a).sortKib - summarizeResourceSize(b).sortKib,
+      showSorterTooltip: false,
+      render: (_, r) => {
+        const size = summarizeResourceSize(r);
+        if (!size.label) {
+          return <span className="text-(--text-secondary)">-</span>;
+        }
+        const text = <span className="tabular-nums">{size.label}</span>;
+        if (size.usableKib == null) {
+          return text;
+        }
+        const tooltipTitle = (
+          <div className="tabular-nums">
+            {size.allocatedKib != null && (
+              <div>
+                {t('volume:allocated_size')}: {formatBytes(size.allocatedKib)}
+              </div>
+            )}
+            <div>
+              {t('volume:usable_size')}: {formatBytes(size.usableKib)}
+            </div>
+            {size.definitionKib != null && (
+              <div>
+                {t('volume:definition_size')}: {formatBytes(size.definitionKib)}
+              </div>
+            )}
+          </div>
+        );
+        return (
+          <span className="inline-flex flex-wrap items-center gap-1.5">
+            <Tooltip title={tooltipTitle}>{text}</Tooltip>
+            {size.usableBelowDefinition && (
+              <Tag tone="warning">
+                {t('volume:usable_size')}: {formatBytes(size.usableKib)}
+              </Tag>
+            )}
+          </span>
+        );
+      },
     },
     {
       title: t('volume:device_name'),

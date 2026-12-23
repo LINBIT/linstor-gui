@@ -2019,9 +2019,10 @@ export interface paths {
          *     resource-definition itself or any of its snapshots.
          *
          *     If `delete_empty_resource_definition` is set, the resource-definition is deleted as
-         *     well when it has neither resources nor snapshots left after the truncate. The check
-         *     and the resource-definition deletion are performed atomically, so a concurrently
-         *     created resource or snapshot keeps the resource-definition.
+         *     well unless it has snapshots. Without snapshots it is marked for deletion together
+         *     with its resources, so it is also deleted if a satellite is offline and the
+         *     resources can only be removed once it reconnects. With snapshots it is only deleted
+         *     if it has neither resources nor snapshots left after the truncate.
          */
         delete: operations["resourceDefinitionTruncate"];
         options?: never;
@@ -2873,7 +2874,14 @@ export interface paths {
         put?: never;
         /**
          * create a snapshot
-         * @description Create a snapshot for a resource
+         * @description Create a snapshot for a resource.
+         *
+         *     With the flag `CBT` the snapshot is a changed block tracking snapshot: DRBD writes its tracking bitmap into
+         *     the snapshot and starts a new tracking interval. The snapshot then describes the changes since the previous
+         *     CBT snapshot of the resource. Its bookmark id is the snapshot definition property `Cbt/Id`. Needs DRBD on
+         *     LVM, LVM-thin, ZFS or ZFS-thin storage (optionally with LUKS, CACHE or WRITECACHE), else the request fails
+         *     with FAIL_CBT_NOT_SUPPORTED. If DRBD refuses to start the tracking (e.g. no free bitmap slot), the snapshot
+         *     fails with FAIL_CBT_START.
          */
         post: operations["resourceSnapshotCreate"];
         delete?: never;
@@ -2905,6 +2913,114 @@ export interface paths {
          * @description Delete a snapshot
          */
         delete: operations["resourceSnapshotDelete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/resource-definitions/{resource}/snapshots/{snapshot}/cbt-session": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description resource to use */
+                resource: components["parameters"]["Resource"];
+                /** @description Snapshot name to use */
+                snapshot: string;
+            };
+            cookie?: never;
+        };
+        /**
+         * show a CBT session
+         * @description Shows the open CBT session of the snapshot. Showing is no activity of the session: it does not postpone the
+         *     automatic finishing of an idle session (see `expires_at`).
+         */
+        get: operations["snapshotCbtSessionShow"];
+        put?: never;
+        /**
+         * start a CBT session
+         * @description Makes a CBT snapshot (created with the flag `CBT`) readable for a backup: restores it into a temporary
+         *     resource with one diskful replica on a node holding the snapshot (preferably the given node) and a diskless
+         *     replica on the given node (if it is not that node), and opens the snapshot for the extents requests. The
+         *     DRBD devices of the temporary resource are read-only. One session per snapshot; the snapshot can't be
+         *     deleted before the session is finished. Starting can take a while on thick LVM storage, where the restore
+         *     copies the whole snapshot.
+         *
+         *     Without a `node` (or without a request body) LINSTOR picks a node holding the snapshot, preferably one
+         *     where the resource is not in use, and the data is readable there (`node` of the response). This is for
+         *     integrations that can read the data on any node.
+         *
+         *     A backup cycle with changed block tracking:
+         *     1. Create a CBT snapshot of the resource (`POST .../snapshots` with `"flags": ["CBT"]`). It ends the
+         *        tracking interval of the previous CBT snapshot and starts a new one. As each CBT snapshot does this, only
+         *        one backup chain per resource can use changed block tracking.
+         *     2. Start a CBT session on the node that runs the backup, or on a node picked by LINSTOR.
+         *     3. For each volume, request the extents page by page (`start_offset`, `next_offset`). If `base_cbt_id` is
+         *        the `cbt_id` of the last successful backup, reading the `dirty` extents from `device_path` is an
+         *        incremental backup. Otherwise, or if the request fails with FAIL_CBT_FULL_BACKUP_REQUIRED (e.g. the
+         *        first CBT snapshot of a volume), read the whole device up to `volume_size` (full backup): the extents of
+         *        `mode=zero` tell which ranges were never written, a full backup can store them as zeros without reading
+         *        them.
+         *     4. Finish the session (`DELETE`). After a successful backup, store the session's `cbt_id` as the id of the
+         *        last successful backup. The snapshot itself can be deleted after the session is finished.
+         *
+         *     Finish the session in any case, also if the backup fails: until then the temporary resource stays and the
+         *     snapshot can't be deleted. If the temporary resource was deleted or one of its replicas is gone, showing the
+         *     session and requesting extents fail; finish the session and start a new one.
+         *
+         *     A session that is not finished (e.g. because the integration crashed) is finished automatically once it had
+         *     no activity for the time of the property `Cbt/SessionIdleTimeout`: numbers with the units d, h, m and s, like
+         *     `90s`, `40m` or `1h30m` (default `30m`, `0` disables the timeout; settable on the controller, the resource
+         *     group and the resource definition of the snapshot). The controller looks for idle sessions every 30 seconds.
+         *     A session is active while its start request runs, with every extents request, while a device of the
+         *     temporary resource is open and while a node of the temporary resource is offline. Showing a session (`GET`)
+         *     is no activity, so that a tool that only looks at sessions does not keep the session of a crashed
+         *     integration alive. Opens of a fraction of a second go unnoticed: an integration that only opens the devices
+         *     for moments (e.g. once per extent) for longer than the timeout has to request extents in between to keep its
+         *     session, see `expires_at`. Requests for a session that was finished automatically fail like those for a
+         *     snapshot without session.
+         */
+        post: operations["snapshotCbtSessionStart"];
+        /**
+         * finish a CBT session
+         * @description Closes the snapshot and deletes the temporary resource of the CBT session. If the temporary resource can't
+         *     be deleted, the session stays (and with it the protection of the snapshot) and the request fails with the
+         *     errors of the deletion; finish the session again once the cause is fixed.
+         */
+        delete: operations["snapshotCbtSessionFinish"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/resource-definitions/{resource}/snapshots/{snapshot}/cbt-session/volumes/{volume_number}/extents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description resource to use */
+                resource: components["parameters"]["Resource"];
+                /** @description Snapshot name to use */
+                snapshot: string;
+                /** @description Volume number of the definition */
+                volume_number: components["parameters"]["VolumeNumber"];
+            };
+            cookie?: never;
+        };
+        /**
+         * extents of a CBT snapshot
+         * @description The extents of the volume from `start_offset` on. They cover the volume without gaps, and neighboring extents
+         *     differ in their flags, as the extents of ovirt-imageio do. `dirty` extents changed between the previous CBT
+         *     snapshot (`base_cbt_id`) and this one, `zero` extents were never written since the volume was created.
+         *     If `next_offset` is set, `max_extents` was reached and the next request continues there; without it the
+         *     rest of the volume is done. Fails with FAIL_CBT_FULL_BACKUP_REQUIRED if the snapshot holds nothing to rely on
+         *     for the mode: in mode `dirty` no tracking interval (e.g. the first CBT snapshot of the volume), in mode
+         *     `zero` no record of the never written ranges (rare, e.g. without an activity log).
+         */
+        get: operations["snapshotCbtSessionExtents"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -6428,12 +6544,15 @@ export interface paths {
                         "application/json": components["schemas"]["ExtFileStatusResult"];
                     };
                 };
+                404: components["responses"]["ObjectNotFound"];
                 /** @description Satellite not connected */
                 503: {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": components["schemas"]["ApiCallRcList"];
+                    };
                 };
             };
         };
@@ -6864,6 +6983,11 @@ export interface components {
             node_name?: string;
             props?: components["schemas"]["Properties"];
             effective_props?: components["schemas"]["EffectivePropertiesMap"];
+            /**
+             * @description RESTORE_FROM_SNAPSHOT -> set while the resource is being restored from a snapshot. It is cleared once
+             *     the satellite has successfully created the resource, including copying the snapshot data on storage
+             *     pools that cannot restore by cloning (thick LVM, FILE).
+             */
             flags?: string[];
             layer_object?: components["schemas"]["ResourceLayer"];
             state?: components["schemas"]["ResourceState"];
@@ -6918,6 +7042,20 @@ export interface components {
              *     to prepare and the resource is simply made available, so the
              *     option can always be set by clients that cannot distinguish a
              *     live-migration attach from a plain attach.
+             *     After preparing a migration of a DRBD resource, the call waits up
+             *     to 60 seconds until the resource on this node is connected to the
+             *     migration source, unless both are diskless, and to the diskful
+             *     peers the migration source is connected to. If it is not, the call
+             *     fails with `FAIL_NOT_CONNECTED` and reverts the preparation. Only
+             *     if an earlier call had already prepared the same migration, the
+             *     preparation is kept, and unmake-available on this node reverts it.
+             *     If the resource on this node is new and the satellite of such a
+             *     diskful peer is offline, the call fails with `FAIL_NOT_CONNECTED`
+             *     right away, before it creates or prepares anything, since that
+             *     peer cannot configure the new resource.
+             *     Clients have to size their timeout for the wait: 75 seconds if the
+             *     resource on this node is new, as creating it can take another 15
+             *     seconds.
              *     Revert with unmake-available on the migration source node.
              * @default false
              */
@@ -7047,9 +7185,19 @@ export interface components {
             storage_pool_name?: string;
             provider_kind?: components["schemas"]["ProviderKind"];
             device_path?: string;
+            /**
+             * Format: int64
+             * @description Size of the volume definition in KiB. This is the size the volume is supposed to have, it changes as soon
+             *     as the volume definition is resized, before the volume itself has been resized.
+             */
+            definition_size_kib?: number;
             /** Format: int64 */
             allocated_size_kib?: number;
-            /** Format: int64 */
+            /**
+             * Format: int64
+             * @description Size of the device of the volume in KiB, as reported by the satellite. Not set as long as the satellite
+             *     has not reported it.
+             */
             usable_size_kib?: number;
             props?: components["schemas"]["Properties"];
             flags?: string[];
@@ -7546,6 +7694,7 @@ export interface components {
             props?: components["schemas"]["Properties"];
             snapshot_definition_props?: components["schemas"]["Properties"];
             resource_definition_props?: components["schemas"]["Properties"];
+            /** @description On creation, only `CBT` (changed block tracking) can be requested. */
             flags?: string[];
             volume_definitions?: components["schemas"]["SnapshotVolumeDefinition"][];
             /**
@@ -7621,6 +7770,78 @@ export interface components {
             stor_pool_rename?: {
                 [key: string]: string;
             };
+        };
+        CbtSessionStart: {
+            /** @description Node where the snapshot's data has to be readable. If omitted, LINSTOR picks a node. */
+            node?: string;
+        };
+        CbtSession: {
+            /** @description Temporary resource the snapshot is restored into */
+            resource_name: string;
+            /** @description Node where the devices are readable */
+            node: string;
+            /** @description Bookmark id of the snapshot (its property Cbt/Id), to store after a successful backup */
+            cbt_id: string;
+            volumes: components["schemas"]["CbtSessionVolume"][];
+            /**
+             * Format: int64
+             * @description Start of the session, milliseconds since unix epoch in UTC
+             */
+            started_at?: number;
+            /**
+             * Format: int64
+             * @description When the session is finished automatically if it has no activity until then, milliseconds since unix
+             *     epoch in UTC. Every activity postpones it (see starting a session), showing the session does not. Missing
+             *     if the idle timeout (property `Cbt/SessionIdleTimeout`) is disabled.
+             */
+            expires_at?: number;
+        };
+        CbtSessionVolume: {
+            /** Format: int32 */
+            volume_number: number;
+            /** @description Read-only device on the session's node */
+            device_path: string;
+            /**
+             * Format: int64
+             * @description Readable size of the device in bytes
+             */
+            volume_size: number;
+        };
+        CbtExtents: {
+            /**
+             * @description Bookmark id of the CBT snapshot the changes are relative to. Only if it is the id of the last
+             *     successful backup, an incremental backup with these extents is complete. Not set in mode `zero`.
+             */
+            base_cbt_id?: string;
+            /** @description Start time of the tracking interval (as reported by DRBD), not set in mode `zero` */
+            since?: string;
+            /**
+             * Format: int64
+             * @description Size of the volume in bytes
+             */
+            volume_size: number;
+            extents: components["schemas"]["CbtExtent"][];
+            /**
+             * Format: int64
+             * @description Only set if max_extents was reached, start offset of the next request
+             */
+            next_offset?: number;
+        };
+        CbtExtent: {
+            /**
+             * Format: int64
+             * @description Byte offset
+             */
+            start: number;
+            /**
+             * Format: int64
+             * @description Bytes
+             */
+            length: number;
+            /** @description Changed since the previous CBT snapshot, not set in mode `zero` */
+            dirty?: boolean;
+            /** @description Never written since the volume was created */
+            zero: boolean;
         };
         SnapshotRollback: {
             /**
@@ -8341,7 +8562,7 @@ export interface components {
                 [name: string]: unknown;
             };
             content: {
-                "application/json": components["schemas"]["ApiCallRc"];
+                "application/json": components["schemas"]["ApiCallRcList"];
             };
         };
     };
@@ -9685,6 +9906,7 @@ export interface operations {
                 };
             };
             400: components["responses"]["InvalidInput"];
+            404: components["responses"]["ObjectNotFound"];
             500: components["responses"]["OperationFailed"];
         };
     };
@@ -10048,9 +10270,9 @@ export interface operations {
         parameters: {
             query?: {
                 /**
-                 * @description If true, also delete the resource-definition when it has neither resources nor
-                 *     snapshots left after its resources have been deleted. The check and the
-                 *     resource-definition deletion are performed atomically.
+                 * @description If true, also delete the resource-definition unless it has snapshots. If a
+                 *     satellite is offline, the resource-definition stays in DELETING until its
+                 *     resources have been removed.
                  */
                 delete_empty_resource_definition?: boolean;
             };
@@ -10932,6 +11154,132 @@ export interface operations {
                     "application/json": components["schemas"]["ApiCallRcList"];
                 };
             };
+            500: components["responses"]["OperationFailed"];
+        };
+    };
+    snapshotCbtSessionShow: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description resource to use */
+                resource: components["parameters"]["Resource"];
+                /** @description Snapshot name to use */
+                snapshot: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The CBT session */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CbtSession"];
+                };
+            };
+            404: components["responses"]["ObjectNotFound"];
+        };
+    };
+    snapshotCbtSessionStart: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description resource to use */
+                resource: components["parameters"]["Resource"];
+                /** @description Snapshot name to use */
+                snapshot: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CbtSessionStart"];
+            };
+        };
+        responses: {
+            /** @description CBT session started */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CbtSession"];
+                };
+            };
+            400: components["responses"]["InvalidInput"];
+            404: components["responses"]["ObjectNotFound"];
+            500: components["responses"]["OperationFailed"];
+        };
+    };
+    snapshotCbtSessionFinish: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description resource to use */
+                resource: components["parameters"]["Resource"];
+                /** @description Snapshot name to use */
+                snapshot: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description CBT session finished */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiCallRcList"];
+                };
+            };
+            404: components["responses"]["ObjectNotFound"];
+            500: components["responses"]["OperationFailed"];
+        };
+    };
+    snapshotCbtSessionExtents: {
+        parameters: {
+            query?: {
+                /** @description Byte offset to start at, an extent crossing it is clipped to start there */
+                start_offset?: number;
+                /** @description Maximum number of extents in the response */
+                max_extents?: number;
+                /**
+                 * @description `dirty`: the extents with the flags `dirty` and `zero`, for incremental backups. `zero`: the extents with
+                 *     the flag `zero` only, for full backups; works without a tracking interval (e.g. the first CBT snapshot of
+                 *     the volume).
+                 */
+                mode?: "dirty" | "zero";
+            };
+            header?: never;
+            path: {
+                /** @description resource to use */
+                resource: components["parameters"]["Resource"];
+                /** @description Snapshot name to use */
+                snapshot: string;
+                /** @description Volume number of the definition */
+                volume_number: components["parameters"]["VolumeNumber"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Changed extents */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CbtExtents"];
+                };
+            };
+            400: components["responses"]["InvalidInput"];
+            404: components["responses"]["ObjectNotFound"];
             500: components["responses"]["OperationFailed"];
         };
     };
