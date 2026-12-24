@@ -95,6 +95,18 @@ describe('node API', () => {
     });
   });
 
+  it('evicts and reconnects a node by path parameter alone', () => {
+    api.evictNode('gui01');
+    api.reconnectNode('gui02');
+
+    expect(put).toHaveBeenNthCalledWith(1, '/v1/nodes/{node}/evict', {
+      params: { path: { node: 'gui01' } },
+    });
+    expect(put).toHaveBeenNthCalledWith(2, '/v1/nodes/{node}/reconnect', {
+      params: { path: { node: 'gui02' } },
+    });
+  });
+
   it('lists the interfaces of one node', () => {
     api.getNetworksByNode('gui01');
 

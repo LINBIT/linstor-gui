@@ -430,6 +430,11 @@ const de = {
       'Entfernt den Zustand EVACUATE oder EVICTED von {{name}}, sodass der Knoten wieder Ressourcen aufnehmen kann.',
     restore_delete_resources: 'Ressourcen auf diesem Knoten löschen',
     restore_delete_snapshots: 'Snapshots auf diesem Knoten löschen',
+    evict: 'Ausschließen',
+    evict_node: 'Knoten {{name}} ausschließen',
+    evict_description:
+      'Markiert den Offline-Knoten {{name}} als EVICTED und versucht, die Redundanz der DRBD-Ressourcen auf anderen Knoten wiederherzustellen. Verwenden Sie Wiederherstellen, um ihn erneut zu aktivieren.',
+    reconnect: 'Erneut verbinden',
   },
   node_detail: {
     title: 'Knotendetails',

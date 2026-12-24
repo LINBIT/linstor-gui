@@ -427,6 +427,11 @@ const fr = {
       'Efface l’état EVACUATE ou EVICTED de {{name}} afin qu’il puisse à nouveau héberger des ressources.',
     restore_delete_resources: 'Supprimer les ressources sur ce nœud',
     restore_delete_snapshots: 'Supprimer les instantanés sur ce nœud',
+    evict: 'Expulser',
+    evict_node: 'Expulser le nœud {{name}}',
+    evict_description:
+      'Marque le nœud hors ligne {{name}} comme EVICTED et tente de restaurer la redondance des ressources DRBD sur d’autres nœuds. Utilisez Restaurer pour le réactiver.',
+    reconnect: 'Reconnecter',
   },
   node_detail: {
     title: 'Détail du nœud',

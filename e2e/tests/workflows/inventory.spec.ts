@@ -117,6 +117,48 @@ test('a node is evacuated from the list and restored from its detail page', asyn
   await expect(page.getByRole('button', { name: 'Evacuate' })).toBeVisible();
 });
 
+test('an offline node can be evicted, restored, and reconnected', async ({ page }) => {
+  await page.goto('#/inventory/nodes');
+  await page.goto('#/inventory/nodes/create');
+  await page.getByLabel('Name', { exact: true }).fill('e2e-offline');
+  await page.getByLabel('IP', { exact: true }).fill('10.0.9.11');
+  await page.getByRole('button', { name: 'Submit' }).click();
+  await expect(toast(page, "New node 'e2e-offline' registered.")).toBeVisible();
+
+  // Newly created nodes in the workflow mock start OFFLINE, so Evict is available.
+  await rowWith(page, 'e2e-offline').getByRole('img', { name: 'more' }).click();
+  await page.getByRole('menuitem', { name: 'Evict' }).click();
+  const evictRequest = page.waitForRequest(
+    (r) => r.method() === 'PUT' && /\/v1\/nodes\/e2e-offline\/evict$/.test(r.url()),
+  );
+  await page.getByRole('tooltip').getByRole('button', { name: 'Yes' }).click();
+  await evictRequest;
+  await expect(toast(page, "Node 'e2e-offline' evicted.")).toBeVisible();
+  await expect(rowWith(page, 'e2e-offline')).toContainText('EVICTED');
+
+  await page.goto('#/inventory/nodes/e2e-offline');
+  await expect(page.getByText('EVICTED', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Evict' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Reconnect' })).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Restore' }).click();
+  const restoreDialog = page.getByRole('dialog', { name: 'Restore node e2e-offline' });
+  await restoreDialog.getByRole('button', { name: 'Restore' }).click();
+  await expect(toast(page, "Node 'e2e-offline' restored.")).toBeVisible();
+
+  const reconnectRequest = page.waitForRequest(
+    (r) => r.method() === 'PUT' && /\/v1\/nodes\/e2e-offline\/reconnect$/.test(r.url()),
+  );
+  await page.getByRole('button', { name: 'Reconnect' }).click();
+  await reconnectRequest;
+  await expect(toast(page, 'Nodes [e2e-offline] will be reconnected.')).toBeVisible();
+  await expect(page.getByText('Online', { exact: true })).toBeVisible();
+
+  await page.goto('#/inventory/nodes');
+  await deleteFromRowMenu(page, 'e2e-offline');
+  await expect(toast(page, "Node 'e2e-offline' deleted.")).toBeVisible();
+});
+
 test('node list refreshes from SSE when a node is evacuated and restored outside the page', async ({
   page,
   request,

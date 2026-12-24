@@ -423,6 +423,11 @@ const ja = {
     restore_description: '{{name}} の EVACUATE または EVICTED 状態を解除し、再びリソースを配置できるようにします。',
     restore_delete_resources: 'このノード上のリソースを削除',
     restore_delete_snapshots: 'このノード上のスナップショットを削除',
+    evict: '除外',
+    evict_node: 'ノード {{name}} を除外',
+    evict_description:
+      'オフラインのノード {{name}} を EVICTED としてマークし、他のノードで DRBD リソースの冗長性回復を試みます。再有効化するには「復元」を使用してください。',
+    reconnect: '再接続',
   },
   node_detail: {
     title: 'ノード詳細',

@@ -565,6 +565,11 @@ const zh = {
     restore_description: '清除 {{name}} 的 EVACUATE 或 EVICTED 状态，使其可以重新承载资源。',
     restore_delete_resources: '删除此节点上的资源',
     restore_delete_snapshots: '删除此节点上的快照',
+    evict: '驱逐',
+    evict_node: '驱逐节点 {{name}}',
+    evict_description:
+      '将离线节点 {{name}} 标记为 EVICTED，并尝试在其他节点上恢复 DRBD 资源冗余。之后可通过“恢复”重新启用该节点。',
+    reconnect: '重连',
   },
   node_detail: {
     title: '节点详情',

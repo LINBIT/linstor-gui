@@ -13,17 +13,20 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 
 import PageBasic from '@app/components/PageBasic';
 import { Button } from '@app/components/Button';
+import { Popconfirm } from '@app/components/Popconfirm';
 import {
   EvacuateNodeModal,
   NodeResources,
   NodeSummary,
   RestoreNodeModal,
   StoragePoolCapacity,
+  canEvictNode,
+  canReconnectNode,
   isNodeRestorable,
   useActiveController,
   useNodes,
 } from '@app/features/node';
-import { getControllerVersion } from '@app/features/node/api';
+import { evictNode, getControllerVersion, reconnectNode } from '@app/features/node/api';
 import { compareVersions } from '@app/utils/version';
 import {
   CreateForm,
@@ -35,6 +38,7 @@ import {
 import { fullySuccess } from '@app/features/requests';
 import { useStoragePools } from '@app/features/storagePool';
 import { useResources } from '@app/features/snapshot';
+import { useInvalidateResourcesView } from '@app/features/resource/hooks/useResourcesView';
 import { useSettings, useUIMode } from '@app/features/settings/useSettings';
 import { UIMode } from '@app/features/settings/types';
 import { grafanaEnabled } from '@app/features/settings/grafana';
@@ -93,6 +97,26 @@ const NodeDetail: React.FC = () => {
   const routePrefix = useUIMode() === UIMode.HCI ? '/hci' : '';
 
   const nodeData = nodeInfo?.[0];
+  const invalidateResourcesView = useInvalidateResourcesView();
+
+  const evictMutation = useMutation({
+    mutationKey: ['evictNode'],
+    mutationFn: (nodeName: string) => evictNode(nodeName),
+    onSuccess: () => {
+      refetchNode();
+    },
+    onSettled: () => {
+      invalidateResourcesView();
+    },
+  });
+
+  const reconnectMutation = useMutation({
+    mutationKey: ['reconnectNode'],
+    mutationFn: (nodeName: string) => reconnectNode(nodeName),
+    onSuccess: () => {
+      refetchNode();
+    },
+  });
 
   const deleteNetWorkInterfaceMutation = useMutation({
     mutationFn: (data: { node: string; netinterface: string }) => {
@@ -213,15 +237,38 @@ const NodeDetail: React.FC = () => {
           activeController={!!nodeData?.name && nodeData.name === activeController}
           actions={
             nodeData?.name ? (
-              isNodeRestorable(nodeData) ? (
-                <Button type="primary" onClick={() => setRestoreOpen(true)}>
-                  {t('node:restore')}
-                </Button>
-              ) : (
-                <Button type="secondary" onClick={() => setEvacuateOpen(true)}>
-                  {t('node:evacuate')}
-                </Button>
-              )
+              <>
+                {canReconnectNode(nodeData) && (
+                  <Button
+                    type="secondary"
+                    loading={reconnectMutation.isPending}
+                    onClick={() => reconnectMutation.mutate(nodeData.name as string)}
+                  >
+                    {t('node:reconnect')}
+                  </Button>
+                )}
+                {canEvictNode(nodeData) && (
+                  <Popconfirm
+                    title={t('node:evict_node', { name: nodeData.name })}
+                    description={t('node:evict_description', { name: nodeData.name })}
+                    okType="danger"
+                    onConfirm={() => evictMutation.mutateAsync(nodeData.name as string).catch(() => undefined)}
+                  >
+                    <Button danger loading={evictMutation.isPending}>
+                      {t('node:evict')}
+                    </Button>
+                  </Popconfirm>
+                )}
+                {isNodeRestorable(nodeData) ? (
+                  <Button type="primary" onClick={() => setRestoreOpen(true)}>
+                    {t('node:restore')}
+                  </Button>
+                ) : (
+                  <Button type="secondary" onClick={() => setEvacuateOpen(true)}>
+                    {t('node:evacuate')}
+                  </Button>
+                )}
+              </>
             ) : undefined
           }
         />

@@ -9,7 +9,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 import { EvacuateNodeModal, RestoreNodeModal } from '../NodeMaintenanceModals';
-import { isNodeRestorable } from '../../maintenance';
+import { canEvictNode, canReconnectNode, isNodeOnline, isNodeRestorable } from '../../maintenance';
 import { evacuateNode, getNodes, restoreNode } from '../../api';
 import { RESOURCES_VIEW_QUERY_KEY } from '@app/features/resource/hooks/useResourcesView';
 
@@ -39,13 +39,45 @@ const invalidatedResourcesView = (invalidate: ReturnType<typeof renderWithClient
     ([filters]) => JSON.stringify(filters?.queryKey) === JSON.stringify(RESOURCES_VIEW_QUERY_KEY),
   );
 
-describe('isNodeRestorable', () => {
-  it('returns true only when EVACUATE or EVICTED is present', () => {
+describe('node maintenance predicates', () => {
+  it('recognises ONLINE and CONNECTED as online', () => {
+    expect(isNodeOnline(undefined)).toBe(false);
+    expect(isNodeOnline({ name: 'gui01', type: 'Satellite', connection_status: 'ONLINE' })).toBe(true);
+    expect(isNodeOnline({ name: 'gui01', type: 'Satellite', connection_status: 'CONNECTED' })).toBe(true);
+    expect(isNodeOnline({ name: 'gui01', type: 'Satellite', connection_status: 'OFFLINE' })).toBe(false);
+  });
+
+  it('returns restorable only when EVACUATE or EVICTED is present', () => {
     expect(isNodeRestorable(undefined)).toBe(false);
     expect(isNodeRestorable({ name: 'gui01', type: 'Satellite', flags: [] })).toBe(false);
     expect(isNodeRestorable({ name: 'gui01', type: 'Satellite', flags: ['DELETE'] })).toBe(false);
     expect(isNodeRestorable({ name: 'gui01', type: 'Satellite', flags: ['EVACUATE'] })).toBe(true);
     expect(isNodeRestorable({ name: 'gui01', type: 'Satellite', flags: ['EVICTED'] })).toBe(true);
+  });
+
+  it('allows evict only on offline nodes that are not already EVICTED', () => {
+    expect(canEvictNode(undefined)).toBe(false);
+    expect(canEvictNode({ name: 'gui01', type: 'Satellite', connection_status: 'ONLINE', flags: [] })).toBe(false);
+    expect(canEvictNode({ name: 'gui01', type: 'Satellite', connection_status: 'CONNECTED', flags: [] })).toBe(false);
+    expect(canEvictNode({ name: 'gui01', type: 'Satellite', connection_status: 'OFFLINE', flags: [] })).toBe(true);
+    expect(canEvictNode({ name: 'gui01', type: 'Satellite', connection_status: 'OFFLINE', flags: ['EVACUATE'] })).toBe(
+      true,
+    );
+    expect(canEvictNode({ name: 'gui01', type: 'Satellite', connection_status: 'OFFLINE', flags: ['EVICTED'] })).toBe(
+      false,
+    );
+  });
+
+  it('allows reconnect on any non-EVICTED node', () => {
+    expect(canReconnectNode(undefined)).toBe(false);
+    expect(canReconnectNode({ name: 'gui01', type: 'Satellite', connection_status: 'ONLINE', flags: [] })).toBe(true);
+    expect(canReconnectNode({ name: 'gui01', type: 'Satellite', connection_status: 'OFFLINE', flags: [] })).toBe(true);
+    expect(
+      canReconnectNode({ name: 'gui01', type: 'Satellite', connection_status: 'OFFLINE', flags: ['EVACUATE'] }),
+    ).toBe(true);
+    expect(
+      canReconnectNode({ name: 'gui01', type: 'Satellite', connection_status: 'OFFLINE', flags: ['EVICTED'] }),
+    ).toBe(false);
   });
 });
 

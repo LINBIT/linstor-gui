@@ -576,6 +576,11 @@ const en = {
     restore_description: 'Clears the EVACUATE or EVICTED state on {{name}} so it can host resources again.',
     restore_delete_resources: 'Delete resources on this node',
     restore_delete_snapshots: 'Delete snapshots on this node',
+    evict: 'Evict',
+    evict_node: 'Evict node {{name}}',
+    evict_description:
+      'Marks offline node {{name}} as EVICTED and tries to restore DRBD resource redundancy on other nodes. Use Restore to reactivate it.',
+    reconnect: 'Reconnect',
   },
   node_detail: {
     title: 'Node Detail',

@@ -130,6 +130,26 @@ const restoreNode = ({ node, body = {} }: { node: string; body?: RestoreNodeRequ
   });
 };
 
+const evictNode = (node: string) => {
+  return put('/v1/nodes/{node}/evict', {
+    params: {
+      path: {
+        node,
+      },
+    },
+  });
+};
+
+const reconnectNode = (node: string) => {
+  return put('/v1/nodes/{node}/reconnect', {
+    params: {
+      path: {
+        node,
+      },
+    },
+  });
+};
+
 const getNetworksByNode = (node: string) => {
   return get('/v1/nodes/{node}/net-interfaces', {
     params: {
@@ -174,6 +194,8 @@ export {
   lostNode,
   evacuateNode,
   restoreNode,
+  evictNode,
+  reconnectNode,
   updateController,
   updateControllerLogLevel,
   getControllerProperties,

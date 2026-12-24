@@ -424,6 +424,11 @@ const es = {
     restore_description: 'Borra el estado EVACUATE o EVICTED de {{name}} para que pueda volver a alojar recursos.',
     restore_delete_resources: 'Eliminar recursos en este nodo',
     restore_delete_snapshots: 'Eliminar instantáneas en este nodo',
+    evict: 'Expulsar',
+    evict_node: 'Expulsar el nodo {{name}}',
+    evict_description:
+      'Marca el nodo desconectado {{name}} como EVICTED e intenta restaurar la redundancia de los recursos DRBD en otros nodos. Use Restaurar para reactivarlo.',
+    reconnect: 'Reconectar',
   },
   node_detail: {
     title: 'Detalle del nodo',

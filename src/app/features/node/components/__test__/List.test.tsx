@@ -17,6 +17,8 @@ import {
   lostNode,
   evacuateNode,
   restoreNode,
+  evictNode,
+  reconnectNode,
   updateNode,
   getControllerVersion,
   getExternalFilesWithContent,
@@ -49,6 +51,8 @@ vi.mock('../../api', async (importOriginal) => ({
   lostNode: vi.fn(),
   evacuateNode: vi.fn(),
   restoreNode: vi.fn(),
+  evictNode: vi.fn(),
+  reconnectNode: vi.fn(),
   updateNode: vi.fn(),
   getControllerVersion: vi.fn(),
   getExternalFilesWithContent: vi.fn(),
@@ -162,6 +166,8 @@ describe('node List', () => {
     vi.mocked(getControllerVersion).mockResolvedValue({ data: { rest_api_version: '1.28.0' } } as never);
     vi.mocked(deleteNode).mockResolvedValue({ data: [] } as never);
     vi.mocked(lostNode).mockResolvedValue({ data: [] } as never);
+    vi.mocked(evictNode).mockResolvedValue({ data: [] } as never);
+    vi.mocked(reconnectNode).mockResolvedValue({ data: [] } as never);
     vi.mocked(updateNode).mockResolvedValue({ data: [] } as never);
     vi.mocked(getExternalFilesWithContent).mockResolvedValue({ data: [] } as never);
     vi.mocked(getResources).mockResolvedValue({ data: [] } as never);
@@ -582,5 +588,44 @@ describe('node List', () => {
       }),
     );
     await waitFor(() => expect(invalidatedResourcesView(invalidate)).toBe(true));
+  });
+
+  it('offers Evict on an offline node and confirms before calling evictNode', async () => {
+    const { container, invalidate } = renderList();
+    await waitFor(() => expect(rows(container)).toHaveLength(2));
+
+    const offlineMenu = await openRowMenu(container, 'gui02');
+    fireEvent.click(within(offlineMenu).getByText('Evict'));
+    expect(await screen.findByText('Evict node gui02')).toBeInTheDocument();
+    await confirmPopconfirm();
+
+    await waitFor(() => expect(evictNode).toHaveBeenCalledWith('gui02'));
+    await waitFor(() => expect(invalidatedResourcesView(invalidate)).toBe(true));
+  });
+
+  it('omits Evict on an online node and lets Reconnect run from the row menu', async () => {
+    const { container } = renderList();
+    await waitFor(() => expect(rows(container)).toHaveLength(2));
+
+    const before = vi.mocked(getNodes).mock.calls.length;
+    const onlineMenu = await openRowMenu(container, 'gui01');
+    expect(within(onlineMenu).queryByText('Evict')).toBeNull();
+    fireEvent.click(within(onlineMenu).getByText('Reconnect'));
+
+    await waitFor(() => expect(reconnectNode).toHaveBeenCalledWith('gui01'));
+    await waitFor(() => expect(getNodes).toHaveBeenCalledTimes(before + 1));
+  });
+
+  it('hides Evict and Reconnect for an EVICTED node', async () => {
+    vi.mocked(getNodes).mockResolvedValue({
+      data: [nodes[0], { ...nodes[1], flags: ['EVICTED'] }],
+    } as never);
+    const { container } = renderList();
+    await waitFor(() => expect(rows(container)).toHaveLength(2));
+
+    const evictedMenu = await openRowMenu(container, 'gui02');
+    expect(within(evictedMenu).queryByText('Evict')).toBeNull();
+    expect(within(evictedMenu).queryByText('Reconnect')).toBeNull();
+    expect(within(evictedMenu).getByText('Restore')).toBeInTheDocument();
   });
 });

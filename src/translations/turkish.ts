@@ -424,6 +424,11 @@ const tr = {
       '{{name}} üzerindeki EVACUATE veya EVICTED durumunu kaldırır, böylece düğüm yeniden kaynak barındırabilir.',
     restore_delete_resources: 'Bu düğümdeki kaynakları sil',
     restore_delete_snapshots: 'Bu düğümdeki anlık görüntüleri sil',
+    evict: 'Çıkar',
+    evict_node: '{{name}} düğümünü çıkar',
+    evict_description:
+      'Çevrimdışı {{name}} düğümünü EVICTED olarak işaretler ve DRBD kaynak yedekliliğini diğer düğümlerde geri yüklemeye çalışır. Yeniden etkinleştirmek için Geri Yükle kullanın.',
+    reconnect: 'Yeniden Bağlan',
   },
   node_detail: {
     title: 'Düğüm Detayı',

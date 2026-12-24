@@ -19,7 +19,16 @@ import PropertyForm, { PropertyFormRef } from '@app/components/PropertyForm';
 import Button from '@app/components/Button';
 import { Link } from '@app/components/Link';
 import { SupportStatus } from '@app/components/SupportStatus';
-import { getNodes, getNodeCount, deleteNode, updateNode, lostNode, getControllerVersion } from '../api';
+import {
+  getNodes,
+  getNodeCount,
+  deleteNode,
+  updateNode,
+  lostNode,
+  evictNode,
+  reconnectNode,
+  getControllerVersion,
+} from '../api';
 import { SearchForm } from '@app/components/SearchForm';
 import { uniqId } from '@app/utils/stringUtils';
 import { NodeDataType, NodeListQuery, UpdateNodeRequestBody } from '../types';
@@ -31,7 +40,7 @@ import { compareVersions } from '@app/utils/version';
 import { Popconfirm } from '@app/components/Popconfirm';
 import { ActiveControllerTag } from './ActiveControllerTag';
 import { EvacuateNodeModal, RestoreNodeModal } from './NodeMaintenanceModals';
-import { isNodeRestorable } from '../maintenance';
+import { canEvictNode, canReconnectNode, isNodeOnline, isNodeRestorable } from '../maintenance';
 import { useDeleteAction, deletingRowClass } from '@app/hooks/useDeleteAction';
 import { useLINSTORNodeEvents } from '@app/hooks/useLINSTOREvents';
 import { labelRowCheckbox } from '@app/utils/rowSelection';
@@ -155,6 +164,27 @@ export const List = () => {
     },
   });
 
+  const evictMutation = useMutation({
+    mutationKey: ['evictNode'],
+    mutationFn: (node: string) => evictNode(node),
+    onSuccess: () => {
+      refetch();
+    },
+    // Settled, not only succeeded: evicting a node triggers re-placement of
+    // its resources even if part of the operation reported an error.
+    onSettled: () => {
+      invalidateResourcesView();
+    },
+  });
+
+  const reconnectMutation = useMutation({
+    mutationKey: ['reconnectNode'],
+    mutationFn: (node: string) => reconnectNode(node),
+    onSuccess: () => {
+      refetch();
+    },
+  });
+
   const updateMutation = useMutation({
     mutationKey: ['updateNode'],
     mutationFn: (data: UpdateNodeRequestBody) =>
@@ -174,7 +204,7 @@ export const List = () => {
     hasSelected &&
     selectedRowKeys.every((key) => {
       const node = nodes?.data?.find((e) => e.uuid === key);
-      return node?.connection_status !== 'CONNECTED' && node?.connection_status !== 'ONLINE';
+      return !isNodeOnline(node);
     });
 
   const handleDeleteBulk = async () => {
@@ -279,7 +309,7 @@ export const List = () => {
       key: 'status',
       align: 'center',
       render: (_, item) => {
-        const connected = item.connection_status === 'CONNECTED' || item.connection_status === 'ONLINE';
+        const connected = isNodeOnline(item);
         return (
           <span className="inline-flex flex-wrap items-center justify-center gap-1.5">
             <span className="inline-flex items-center">
@@ -349,6 +379,38 @@ export const List = () => {
                       label: t('node:evacuate'),
                       onClick: () => setEvacuateTarget(record.name),
                     },
+                ...(canEvictNode(record)
+                  ? [
+                      {
+                        key: 'evict',
+                        danger: true,
+                        label: (
+                          <Popconfirm
+                            key="evict"
+                            title={t('node:evict_node', { name: record.name })}
+                            description={t('node:evict_description', { name: record.name })}
+                            okType="danger"
+                            onConfirm={() => evictMutation.mutateAsync(record.name || '').catch(() => undefined)}
+                          >
+                            <div className="w-full">{t('node:evict')}</div>
+                          </Popconfirm>
+                        ),
+                      },
+                    ]
+                  : []),
+                ...(canReconnectNode(record)
+                  ? [
+                      {
+                        key: 'reconnect',
+                        label: t('node:reconnect'),
+                        onClick: () => {
+                          if (record.name) {
+                            reconnectMutation.mutate(record.name);
+                          }
+                        },
+                      },
+                    ]
+                  : []),
                 {
                   key: 'delete',
                   danger: true,

@@ -10,7 +10,14 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import type { NavigateFunction } from 'react-router-dom';
 
 import NodeDetail from '../detail';
-import { evacuateNode, getNodes, getControllerVersion, restoreNode } from '@app/features/node/api';
+import {
+  evacuateNode,
+  evictNode,
+  getNodes,
+  getControllerVersion,
+  reconnectNode,
+  restoreNode,
+} from '@app/features/node/api';
 import { getNetWorkInterfaceByNode, deleteNetWorkInterface, updateNetWorkInterface } from '@app/features/ip';
 import { getStoragePool } from '@app/features/storagePool/api';
 import { getResources } from '@app/features/resource/api';
@@ -27,6 +34,8 @@ vi.mock('@app/features/node/api', async (importOriginal) => ({
   getNodes: vi.fn(),
   getControllerVersion: vi.fn(),
   evacuateNode: vi.fn(),
+  evictNode: vi.fn(),
+  reconnectNode: vi.fn(),
   restoreNode: vi.fn(),
 }));
 
@@ -593,5 +602,44 @@ describe('NodeDetail', () => {
     fireEvent.click(evacuateButtons[evacuateButtons.length - 1]);
 
     await waitFor(() => expect(evacuateNode).toHaveBeenCalledWith({ node: 'gui01', body: {} }));
+  });
+
+  it('evicts an offline node after confirmation and refreshes node and resources', async () => {
+    vi.mocked(getNodes).mockResolvedValue({ data: [{ ...node, connection_status: 'OFFLINE', flags: [] }] } as never);
+    vi.mocked(evictNode).mockResolvedValue(ok as never);
+    await renderDetail();
+
+    const nodesBefore = vi.mocked(getNodes).mock.calls.length;
+    const resourcesBefore = vi.mocked(getResources).mock.calls.length;
+
+    fireEvent.click(screen.getByRole('button', { name: 'Evict' }));
+    expect(await screen.findByText('Evict node gui01')).toBeInTheDocument();
+    await confirmPopover();
+
+    await waitFor(() => expect(evictNode).toHaveBeenCalledWith('gui01'));
+    await waitFor(() => expect(getNodes).toHaveBeenCalledTimes(nodesBefore + 1));
+    await waitFor(() => expect(getResources).toHaveBeenCalledTimes(resourcesBefore + 1));
+  });
+
+  it('reconnects a node from the detail header and hides Evict and Reconnect when EVICTED', async () => {
+    vi.mocked(reconnectNode).mockResolvedValue(ok as never);
+    const { unmount } = await renderDetail();
+
+    expect(screen.queryByRole('button', { name: 'Evict' })).toBeNull();
+    const nodesBefore = vi.mocked(getNodes).mock.calls.length;
+    fireEvent.click(screen.getByRole('button', { name: 'Reconnect' }));
+
+    await waitFor(() => expect(reconnectNode).toHaveBeenCalledWith('gui01'));
+    await waitFor(() => expect(getNodes).toHaveBeenCalledTimes(nodesBefore + 1));
+    unmount();
+
+    vi.mocked(getNodes).mockResolvedValue({
+      data: [{ ...node, connection_status: 'OFFLINE', flags: ['EVICTED'] }],
+    } as never);
+    await renderDetail();
+
+    expect(screen.queryByRole('button', { name: 'Evict' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Reconnect' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Restore' })).toBeInTheDocument();
   });
 });

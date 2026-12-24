@@ -109,6 +109,31 @@ export const buildHandlers = ({
       broadcastSSE(nodeEventClients, 'node-restored', { node });
       return [{ ret_code: 1, message: `Node '${params.node}' restored.` }];
     },
+    nodeEvict: ({ params, res }) => {
+      const node = nodes().find((n) => n.name === params.node);
+      if (!node) return notFound(res, `Node '${params.node}' not found.`);
+      if (node.connection_status === 'ONLINE' || node.connection_status === 'CONNECTED') {
+        return [{ ret_code: -1, message: 'Eviction of an online node is not possible.' }];
+      }
+      node.flags = Array.from(new Set([...(node.flags ?? []), 'EVICTED']));
+      broadcastSSE(nodeEventClients, 'node-evicted', { node });
+      return [{ ret_code: 1, message: `Node '${params.node}' evicted.` }];
+    },
+    nodeReconnect: ({ params, res }) => {
+      const node = nodes().find((n) => n.name === params.node);
+      if (!node) return notFound(res, `Node '${params.node}' not found.`);
+      if (node.flags?.includes('EVICTED')) {
+        return [
+          {
+            ret_code: 1,
+            message: `Nodes [${params.node}] are evicted and will not be reconnected. Use node restore <node-name> to reconnect.`,
+          },
+        ];
+      }
+      node.connection_status = 'ONLINE';
+      broadcastSSE(nodeEventClients, 'node-modified', { node });
+      return [{ ret_code: 1, message: `Nodes [${params.node}] will be reconnected.` }];
+    },
 
     // ---- SSE events ----
     'GET /v1/events/nodes': ({ req, res }) => {
