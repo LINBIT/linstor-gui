@@ -4,7 +4,7 @@
 
 ### Added
 
-- Show volume definition and usable sizes from LINSTOR REST API 1.30.0 in Resource Overview and Node Detail
+- Show volume definition and usable sizes from LINSTOR REST API 1.30.0 in Resource Overview and Node Detail, flagging each volume whose usable size is below its definition size
 - Root and route error boundaries with stale lazy-chunk reload recovery
 
 ### Changed

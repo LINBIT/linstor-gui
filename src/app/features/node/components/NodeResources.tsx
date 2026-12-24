@@ -84,7 +84,7 @@ export const NodeResources: React.FC<NodeResourcesProps> = ({ resources, routePr
           return <span className="text-(--text-secondary)">-</span>;
         }
         const text = <span className="tabular-nums">{size.label}</span>;
-        if (size.usableKib == null) {
+        if (size.usableKib == null && size.shortVolumes.length === 0) {
           return text;
         }
         const tooltipTitle = (
@@ -94,9 +94,11 @@ export const NodeResources: React.FC<NodeResourcesProps> = ({ resources, routePr
                 {t('volume:allocated_size')}: {formatBytes(size.allocatedKib)}
               </div>
             )}
-            <div>
-              {t('volume:usable_size')}: {formatBytes(size.usableKib)}
-            </div>
+            {size.usableKib != null && (
+              <div>
+                {t('volume:usable_size')}: {formatBytes(size.usableKib)}
+              </div>
+            )}
             {size.definitionKib != null && (
               <div>
                 {t('volume:definition_size')}: {formatBytes(size.definitionKib)}
@@ -107,11 +109,12 @@ export const NodeResources: React.FC<NodeResourcesProps> = ({ resources, routePr
         return (
           <span className="inline-flex flex-wrap items-center gap-1.5">
             <Tooltip title={tooltipTitle}>{text}</Tooltip>
-            {size.usableBelowDefinition && (
-              <Tag tone="warning">
-                {t('volume:usable_size')}: {formatBytes(size.usableKib)}
+            {size.shortVolumes.map((volume, index) => (
+              <Tag tone="warning" key={volume.volumeNumber ?? index}>
+                {(r.volumes?.length ?? 0) > 1 && `#${volume.volumeNumber} `}
+                {t('volume:usable_size')}: {formatBytes(volume.usableKib)}
               </Tag>
-            )}
+            ))}
           </span>
         );
       },

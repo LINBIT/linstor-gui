@@ -34,12 +34,15 @@ export interface ResourceSizeSummary {
   allocatedKib: number | null;
   /** Sum of `definition_size_kib` across volumes when reported (LINSTOR 1.36.0+), else null. */
   definitionKib: number | null;
-  /** Sum of `usable_size_kib` across volumes when reported by satellite (LINSTOR 1.36.0+), else null. */
+  /** Sum of `usable_size_kib` when every volume reports it (LINSTOR 1.36.0+), else null. */
   usableKib: number | null;
   /** True when at least one volume is on a thin storage provider. */
   isThin: boolean;
-  /** True when satellite-reported usable size is smaller than the target definition size (e.g. pending resize). */
-  usableBelowDefinition: boolean;
+  /**
+   * Volumes whose satellite-reported usable size is smaller than their definition size (e.g. pending resize).
+   * Compared one by one: a sum would let one volume's rounding hide another's shortfall.
+   */
+  shortVolumes: { volumeNumber: number | undefined; usableKib: number }[];
   /** Numeric sort key in KiB. */
   sortKib: number;
   /** Primary display text, or null when no size data is available. */
@@ -64,7 +67,8 @@ export const summarizeResourceSize = (resource: ResourceDataType): ResourceSizeS
   let definitionSum = 0;
   let hasDefinition = false;
   let usableSum = 0;
-  let hasUsable = false;
+  let usableCount = 0;
+  const shortVolumes: ResourceSizeSummary['shortVolumes'] = [];
 
   for (const vol of volumes) {
     if (typeof vol.allocated_size_kib === 'number') {
@@ -77,15 +81,16 @@ export const summarizeResourceSize = (resource: ResourceDataType): ResourceSizeS
     }
     if (typeof vol.usable_size_kib === 'number') {
       usableSum += vol.usable_size_kib;
-      hasUsable = true;
+      usableCount += 1;
+      if (!diskless && typeof vol.definition_size_kib === 'number' && vol.usable_size_kib < vol.definition_size_kib) {
+        shortVolumes.push({ volumeNumber: vol.volume_number, usableKib: vol.usable_size_kib });
+      }
     }
   }
 
   const allocatedKib = hasAllocated ? allocatedSum : null;
   const definitionKib = hasDefinition ? definitionSum : null;
-  const usableKib = hasUsable ? usableSum : null;
-  const usableBelowDefinition =
-    !diskless && usableKib !== null && definitionKib !== null && definitionKib > 0 && usableKib < definitionKib;
+  const usableKib = usableCount > 0 && usableCount === volumes.length ? usableSum : null;
 
   let label: string | null = null;
   if (definitionKib !== null && definitionKib > 0) {
@@ -110,7 +115,7 @@ export const summarizeResourceSize = (resource: ResourceDataType): ResourceSizeS
     definitionKib,
     usableKib,
     isThin,
-    usableBelowDefinition,
+    shortVolumes,
     sortKib: definitionKib ?? allocatedKib ?? 0,
     label,
   };

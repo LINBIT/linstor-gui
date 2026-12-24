@@ -339,12 +339,28 @@ describe('NodeDetail', () => {
             },
           ],
         },
+        {
+          name: 'multi-res',
+          node_name: node.name,
+          flags: [],
+          state: { in_use: false },
+          volumes: [GIB + 4096, GIB / 2].map((usable_size_kib, volume_number) => ({
+            ...drbdVolume('UpToDate', 'pool-b', `/dev/drbd101${volume_number}`),
+            volume_number,
+            definition_size_kib: GIB,
+            usable_size_kib,
+          })),
+        },
       ],
     } as never);
 
     await renderDetail();
     const card = openTab('Resources');
     await within(card).findByRole('link', { name: 'thin-res' });
+
+    const multiRow = within(card).getByRole('link', { name: 'multi-res' }).closest('tr') as HTMLElement;
+    expect(within(multiRow).getByText('#1 Usable Size: 512.00 MiB')).toBeInTheDocument();
+    expect(within(multiRow).queryByText(/#0 Usable Size/)).toBeNull();
 
     const thinRow = within(card).getByRole('link', { name: 'thin-res' }).closest('tr') as HTMLElement;
     expect(within(thinRow).getByText('5.00 GiB / 20.00 GiB (25%)')).toBeInTheDocument();
