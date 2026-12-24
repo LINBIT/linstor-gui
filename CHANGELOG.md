@@ -21,7 +21,7 @@
 - DRBD Reactor editor endlessly retrying an agent catalog that fails to download; it now shows an error with a retry
 - Cron editor showing English text in every language
 - Storage Pool Overview chart not usable with the keyboard or a screen reader
-- Header language selector, user menu, unofficial build action, and storage pool info tooltip not reachable with the keyboard
+- Header language selector, user menu, unofficial build action, and storage pool info tooltip not reachable with the keyboard; the user menu now opens on click, like the language selector
 
 # 2.7.3 - 2026-12-15
 

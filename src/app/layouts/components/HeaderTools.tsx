@@ -215,7 +215,7 @@ const HeaderTools: React.FC<HeaderToolsProps> = ({
         <div className="flex items-center gap-2 sm:gap-4 md:gap-6 ml-3 sm:ml-8 md:ml-[84px]">
           {!vsanModeFromSetting && <LngSelector />}
           {!normalWithoutAuth && !hciModeFromSetting && (
-            <Dropdown menu={menu} placement="bottomLeft" trigger={['click', 'hover']}>
+            <Dropdown menu={menu} placement="bottomLeft" trigger={['click']}>
               <button
                 type="button"
                 aria-label={t('common:user')}

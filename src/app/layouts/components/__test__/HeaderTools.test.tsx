@@ -211,6 +211,19 @@ describe('HeaderTools', () => {
     expect(screen.queryByLabelText('Has faulty resources')).toBeNull();
   });
 
+  it('opens the user menu on click only, so a click after hovering does not close it', async () => {
+    renderTools();
+    await waitForVersion();
+
+    const trigger = screen.getByRole('button', { name: 'User' });
+    fireEvent.mouseEnter(trigger);
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    expect(screen.queryByRole('menu')).toBeNull();
+
+    fireEvent.click(trigger);
+    expect(await screen.findByRole('menu')).toBeInTheDocument();
+  });
+
   it('lists the user, change password and logout in the user menu', async () => {
     renderTools();
     await waitForVersion();
