@@ -34,7 +34,26 @@ describe('isSvg', () => {
 
 describe('svgToDataUri', () => {
   it('encodes raw SVG markup into a utf-8 data URI', () => {
-    const svg = '<svg viewBox="0 0 10 10"><circle r="4"/></svg>';
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><circle r="4"/></svg>';
     expect(svgToDataUri(svg)).toBe(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`);
+  });
+});
+
+describe('svgToDataUri namespace', () => {
+  const NS = 'xmlns="http://www.w3.org/2000/svg"';
+  const decode = (svg: string) => decodeURIComponent(svgToDataUri(svg).split(',')[1]);
+
+  it.each([
+    ['a bare root', '<svg viewBox="0 0 1 1"><g/></svg>', `<svg ${NS} viewBox="0 0 1 1"><g/></svg>`],
+    ['only a prefixed namespace', '<svg xmlns:xlink="x"></svg>', `<svg ${NS} xmlns:xlink="x"></svg>`],
+    ['a comment naming the tag', '<!-- <svg> --><svg></svg>', `<!-- <svg> --><svg ${NS}></svg>`],
+    ['a ">" in an attribute', '<svg data-a="a>b"></svg>', `<svg ${NS} data-a="a>b"></svg>`],
+  ])('adds the namespace to %s', (_, svg, expected) => {
+    expect(decode(svg)).toBe(expected);
+  });
+
+  it('leaves a declared namespace and nested svg elements alone', () => {
+    const svg = `<svg ${NS}><svg x="1"></svg></svg>`;
+    expect(decode(svg)).toBe(svg);
   });
 });

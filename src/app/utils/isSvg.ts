@@ -16,5 +16,24 @@ export const isSvg = (input: string): boolean => {
   return doc.getElementsByTagName('parsererror').length === 0 && doc.documentElement.localName === 'svg';
 };
 
+// Comments are matched too, so that a "<svg" written inside one is skipped.
+const COMMENT_OR_ROOT_TAG = /<!--[\s\S]*?-->|<svg(?=[\s/>])(?:"[^"]*"|'[^']*'|[^>"'])*>/g;
+
+// Inline SVG gets its namespace from the HTML parser, but an <img> shows
+// nothing unless the document declares it.
+const withNamespace = (svg: string): string =>
+  svg.replace(COMMENT_OR_ROOT_TAG, (match, offset: number) => {
+    const isRoot =
+      !match.startsWith('<!--') &&
+      !svg
+        .slice(0, offset)
+        .replace(/<!--[\s\S]*?-->/g, '')
+        .includes('<svg');
+    return isRoot && !/\sxmlns\s*=/.test(match)
+      ? match.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"')
+      : match;
+  });
+
 /** Encodes SVG markup as a data URI so custom logos render safely inside an <img> element. */
-export const svgToDataUri = (svg: string): string => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+export const svgToDataUri = (svg: string): string =>
+  `data:image/svg+xml;charset=utf-8,${encodeURIComponent(withNamespace(svg))}`;
