@@ -188,19 +188,17 @@ export function handlePropsToFormOption(key: string, prop: Record<string, unknow
           };
         }
         break;
-      // TODO：handle value
       case 'boolean_true_false':
         formInfo = {
           id: uniqId(),
           type: TYPE_MAP.CHECKBOX,
           label: title,
           name: field,
-          defaultValue: isTrue(value),
+          defaultValue: isTrue(value ?? data['default']),
           tipLabel: data['info'],
           hide,
         };
         break;
-      // TODO：handle value
       case 'boolean':
         formInfo =
           source === 'drbd'
@@ -232,7 +230,7 @@ export function handlePropsToFormOption(key: string, prop: Record<string, unknow
                 type: TYPE_MAP.CHECKBOX,
                 label: title,
                 name: field,
-                defaultValue: isTrue(value),
+                defaultValue: isTrue(value ?? data['default']),
                 tipLabel: data['info'],
                 hide,
               };

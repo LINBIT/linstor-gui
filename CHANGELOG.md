@@ -18,6 +18,7 @@
 
 ### Fixed
 
+- Property editor adding a true/false property as off, and sending `false`, when its default is on
 - Node detail staying outdated after the connection to the controller was interrupted
 - DRBD Reactor editor endlessly retrying an agent catalog that fails to download; it now shows an error with a retry
 - Cron editor showing English text in every language

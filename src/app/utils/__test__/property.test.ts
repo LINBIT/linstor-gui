@@ -30,6 +30,8 @@ vi.mock('../properties/properties', () => ({
         info: 'Boolean true/false info',
       },
       booleanProp: { key: 'booleanField', type: 'boolean', info: 'Boolean info' },
+      defaultTrueProp: { key: 'defaultTrueField', type: 'boolean_true_false', default: 'true' },
+      defaultFalseProp: { key: 'defaultFalseField', type: 'boolean_true_false', default: 'false' },
       longProp: { key: 'longField', type: 'long', info: 'Long info' },
       unknownProp: { key: 'unknownField', type: 'unknown', info: 'Unknown info' },
       arrayKeyProp: { key: ['array', 'key'], type: 'string', info: 'Array key info' },
@@ -45,6 +47,8 @@ vi.mock('../properties/properties', () => ({
       rangeNoDefaultKey: ['rangeNoDefaultProp'],
       booleanTrueFalseKey: ['booleanTrueFalseProp'],
       booleanKey: ['booleanProp'],
+      defaultTrueKey: ['defaultTrueProp'],
+      defaultFalseKey: ['defaultFalseProp'],
       longKey: ['longProp'],
       unknownKey: ['unknownProp'],
       arrayKeyKey: ['arrayKeyProp'],
@@ -260,6 +264,16 @@ describe('handlePropsToFormOption', () => {
       checked,
     );
     expect(handlePropsToFormOption('booleanKey', { booleanField: value })[0].defaultValue).toBe(checked);
+  });
+
+  it.each([
+    ['defaultTrueKey', {}, true],
+    ['defaultFalseKey', {}, false],
+    ['booleanTrueFalseKey', {}, false],
+    ['defaultTrueKey', { defaultTrueField: 'false' }, false],
+    ['defaultFalseKey', { defaultFalseField: 'true' }, true],
+  ])('starts a true/false property from its value, else its default: %s %o is %s', (key, prop, checked) => {
+    expect(handlePropsToFormOption(key, prop)[0].defaultValue).toBe(checked);
   });
 
   // The default of this one is yes: a value that is not read falls back to it.

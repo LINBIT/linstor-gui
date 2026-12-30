@@ -545,4 +545,32 @@ describe('PropertyForm', () => {
       unmount();
     }
   });
+
+  test.each([
+    ['DrbdOptions/AutoEvictAllowEviction', true],
+    ['DrbdOptions/ForceInitialSync', false],
+  ])('adds %s with its default, ticked: %s, and sends that', async (name, ticked) => {
+    const handleSubmit = vi.fn();
+    render(
+      <PropertyForm type="controller" initialVal={{ 'Aux/owner': 'team-a' }} handleSubmit={handleSubmit}>
+        <button>Open</button>
+      </PropertyForm>,
+    );
+    fireEvent.click(screen.getByText('Open'));
+    await screen.findByDisplayValue('team-a');
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    const picker = screen.getAllByRole('combobox')[0];
+    fireEvent.mouseDown(picker);
+    fireEvent.change(picker, { target: { value: name } });
+    await screen.findAllByLabelText(name);
+    fireEvent.click(document.querySelector('.ant-select-item-option') as HTMLElement);
+    fireEvent.click(screen.getByText('Add'));
+
+    expect(await screen.findByRole('checkbox')).toHaveProperty('checked', ticked);
+    fireEvent.click(screen.getByText('Submit'));
+
+    await waitFor(() =>
+      expect(handleSubmit).toHaveBeenCalledWith({ override_props: { [name]: String(ticked) }, delete_props: [] }),
+    );
+  });
 });
